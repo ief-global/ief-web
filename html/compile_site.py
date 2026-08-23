@@ -4,6 +4,7 @@ import re
 import json
 import shutil
 import urllib.parse
+from html import escape as _html_escape
 
 # Explicit paths mapping across your NVMe SSD and 1TB HDD storage
 source_dir = os.path.dirname(os.path.abspath(__file__))
@@ -128,7 +129,65 @@ SCHOOL_CARD_TEMPLATE = """
           {{#ttkp_url}}<a href="{{ttkp_url}}" target="_blank" rel="noopener" class="absolute inset-0 z-10" aria-label="{{name}}, {{place}} — {{visit_label}}"></a>{{/ttkp_url}}
         </article>"""
 
+# ── Output safety ────────────────────────────────────────────────────
+# schools.json is no longer hand-curated only: from 2026-fall it is fed by a
+# Google Form the 15 school founders fill in themselves (see
+# docs/BLUEPRINT-schools-data-refresh.md). Everything below the JSON is
+# therefore untrusted input. Two independent layers guard the output:
+#   1. tools/sync_schools.py validates at intake and rejects bad values.
+#   2. this module escapes on output and re-validates every URL.
+# Keep both. Input validation and output encoding fail in different ways.
+
+# Hosts each social field is allowed to point at. Anything else is dropped and
+# the icon simply does not render.
+_SOCIAL_HOSTS = {
+    "social_youtube": {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"},
+    "social_facebook": {"facebook.com", "www.facebook.com", "m.facebook.com", "fb.com"},
+    "social_instagram": {"instagram.com", "www.instagram.com"},
+}
+# Every field that lands inside an href/src attribute.
+_URL_FIELDS = set(_SOCIAL_HOSTS) | {"ttkp_url", "website", "photo", "map_url"}
+
+
+def _safe_url(value, allowed_hosts=None):
+    """Return value only if it is an https URL (or a site-relative path).
+
+    Blocks javascript:, data:, protocol-relative //evil.com, and anything
+    outside allowed_hosts when one is given. Returns None to mean "drop it",
+    which the template's conditional blocks already handle.
+    """
+    if not value:
+        return None
+    v = str(value).strip()
+    if v.startswith("/") and not v.startswith("//"):
+        return v  # site-relative asset, e.g. /assets/schools/singanur.webp
+    parts = urllib.parse.urlsplit(v)
+    if parts.scheme != "https" or not parts.netloc:
+        return None
+    host = parts.netloc.lower().rsplit("@", 1)[-1].split(":")[0]
+    if allowed_hosts is not None and host not in allowed_hosts:
+        return None
+    return v
+
+
+def _sanitize_fields(fields):
+    """Validate URLs, then HTML-escape every value before substitution."""
+    clean = {}
+    for key, value in fields.items():
+        if value is None or value is False:
+            clean[key] = None
+            continue
+        if key in _URL_FIELDS:
+            value = _safe_url(value, _SOCIAL_HOSTS.get(key))
+            if value is None:
+                clean[key] = None
+                continue
+        clean[key] = _html_escape(str(value), quote=True)
+    return clean
+
+
 def _render_school_card(fields):
+    fields = _sanitize_fields(fields)
     html = re.sub(r"\{\{#(\w+)\}\}(.*?)\{\{/\1\}\}",
                   lambda m: m.group(2) if fields.get(m.group(1)) not in (None, "", False) else "",
                   SCHOOL_CARD_TEMPLATE, flags=re.S)
@@ -155,7 +214,10 @@ def render_school_cards(lang):
             "map_label": lab["map"],
             "year_started": s.get("year_started"),
             "students_total": s.get("students", {}).get("total"),
-            # Teachers and support staff shown separately; part_time is deliberately excluded.
+            # Cards show teachers + support staff. part_time is collected on the intake
+            # form but deliberately NOT rendered: Saran will decide whether to surface
+            # part-time teachers once the first round of responses shows how many
+            # schools actually have them (2026-08-13).
             "teachers_total": s.get("staff", {}).get("teachers"),
             "support_total": s.get("staff", {}).get("support"),
             "phone": s.get("phone"),
