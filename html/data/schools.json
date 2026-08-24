@@ -81,6 +81,7 @@
         "ref": "school-medavakkam"
       },
       "photo": "/assets/schools/medavakkam.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/medavakkam.htm",
       "updated": {
         "data": null,
@@ -126,6 +127,7 @@
         "ref": "school-ambattur"
       },
       "photo": "/assets/schools/ambattur.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/ambaththur.htm",
       "updated": {
         "data": null,
@@ -171,6 +173,7 @@
         "ref": "school-kundrathur"
       },
       "photo": "/assets/schools/kundrathur.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/kuntrathur.htm",
       "updated": {
         "data": null,
@@ -216,6 +219,7 @@
         "ref": "school-vallalar-nagar"
       },
       "photo": "/assets/schools/vallalar-nagar.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/vallalar_nagar.htm",
       "updated": {
         "data": null,
@@ -261,6 +265,7 @@
         "ref": "school-vadakadu"
       },
       "photo": "/assets/schools/vadakadu.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/vadakadu.htm",
       "updated": {
         "data": null,
@@ -306,6 +311,7 @@
         "ref": "school-mettur"
       },
       "photo": "/assets/schools/mettur.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/mettur.htm",
       "updated": {
         "data": null,
@@ -351,6 +357,7 @@
         "ref": "school-pollachi"
       },
       "photo": "/assets/schools/pollachi.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/pollachi.htm",
       "updated": {
         "data": null,
@@ -369,38 +376,91 @@
       "year_started": 1999,
       "founder_ta": "பாவாணர் தமிழ்வழிக் கல்வி அறக்கட்டளை",
       "founder_en": "Pavanar Tamil Medium Education Trust",
-      "chairman_ta": "மாந்தநேயன்",
-      "chairman_en": "Manthaneyan",
+      "chairman_ta": "தூ. வ. மாந்தநேயன்",
+      "chairman_en": "Thoo. Va. Manthaneyan",
       "phone": "+91 90031 54649",
       "email": "pavanarschool@gmail.com",
       "students": {
-        "boys": 31,
-        "girls": 33,
-        "total": 64
+        "boys": 25,
+        "girls": 29,
+        "total": 54
       },
       "staff": {
-        "teachers": 5,
-        "part_time": 4,
+        "teachers": 6,
+        "part_time": 3,
         "support": 1,
         "total": 10
       },
       "social": {
-        "youtube": null,
-        "facebook": null,
-        "instagram": null
+        "youtube": "https://www.youtube.com/@pavanarpalli",
+        "facebook": "https://www.facebook.com/share/1Bs5V5qdQN/",
+        "instagram": "https://www.instagram.com/pavanar_palli"
       },
-      "website": null,
-      "videos": [],
-      "gallery": [],
+      "website": "https://www.baavaanarpalli.org/",
+      "videos": [
+        {
+          "id": "G9wD24InzVE",
+          "title_ta": null,
+          "title_en": null
+        },
+        {
+          "id": "RCR84gHYfx4",
+          "title_ta": null,
+          "title_en": null
+        },
+        {
+          "id": "vCTEbsGzNCI",
+          "title_ta": null,
+          "title_en": null
+        }
+      ],
+      "gallery": [
+        {
+          "file": "g01.webp",
+          "caption_ta": "மாமரத்தடியில் இயற்கைப் பாடம்",
+          "caption_en": "A nature lesson under the mango tree"
+        },
+        {
+          "file": "g02.webp",
+          "caption_ta": "மாமரம் ஏறி மாங்காய் பறிக்கும் மாணவன்",
+          "caption_en": "Climbing for mangoes in the school garden"
+        },
+        {
+          "file": "g03.webp",
+          "caption_ta": "மாணவர் தேர்தல் 2025-2026: ஒழுங்குத் துறை அமைச்சர்",
+          "caption_en": "Student election 2025-26: the elected Discipline Minister"
+        },
+        {
+          "file": "g04.webp",
+          "caption_ta": "மணலில் நிலத்தோற்ற மாதிரி வடிக்கும் மாணவர்கள்",
+          "caption_en": "Students shaping a landform model in sand"
+        },
+        {
+          "file": "g05.webp",
+          "caption_ta": "விவசாயியுடன் இணைந்து நெல் நடவுப் பயிற்சி",
+          "caption_en": "Learning to transplant paddy alongside a farmer"
+        },
+        {
+          "file": "g06.webp",
+          "caption_ta": "பள்ளித் தோட்டத்தில் வாழைக்குலை அறுவடை",
+          "caption_en": "Harvesting bananas from the school garden"
+        },
+        {
+          "file": "g07.webp",
+          "caption_ta": "நீதிமன்றத்திற்குக் கல்விச் சுற்றுலா",
+          "caption_en": "A field visit to the court"
+        }
+      ],
       "donate": {
         "ref": "school-pallikaranai"
       },
       "photo": "/assets/schools/pallikaranai.webp",
+      "hero": "/assets/schools/pallikaranai/hero.webp",
       "ttkp_url": "https://thaitamilkalvippani.org/pallikaranai.htm",
       "updated": {
-        "data": null,
-        "photos": null,
-        "term": null
+        "data": "2026-08-23",
+        "photos": "2026-08-23",
+        "term": "2026-pilot"
       }
     },
     {
@@ -441,6 +501,7 @@
         "ref": "school-perur"
       },
       "photo": "/assets/schools/perur.webp",
+      "hero": null,
       "ttkp_url": null,
       "updated": {
         "data": null,
@@ -486,6 +547,7 @@
         "ref": "school-perunjunai"
       },
       "photo": "/assets/schools/perunjunai.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/perunjunai.htm",
       "updated": {
         "data": null,
@@ -531,6 +593,7 @@
         "ref": "school-thindivanam"
       },
       "photo": "/assets/schools/thindivanam.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/thindivanam.htm",
       "updated": {
         "data": null,
@@ -576,6 +639,7 @@
         "ref": "school-puthuppattinam"
       },
       "photo": "/assets/schools/puthuppattinam.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/puthuppattinam.htm",
       "updated": {
         "data": null,
@@ -621,6 +685,7 @@
         "ref": "school-sankarankovil"
       },
       "photo": "/assets/schools/sankarankovil.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/sankaran_kovil.htm",
       "updated": {
         "data": null,
@@ -666,6 +731,7 @@
         "ref": "school-palladam"
       },
       "photo": "/assets/schools/palladam.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/palladam.htm",
       "updated": {
         "data": null,
@@ -711,6 +777,7 @@
         "ref": "school-singanur"
       },
       "photo": "/assets/schools/singanur.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/singanur_tirupur.htm",
       "updated": {
         "data": null,

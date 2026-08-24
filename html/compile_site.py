@@ -225,7 +225,8 @@ _SOCIAL_HOSTS["donate_url"] = {"donate.stripe.com"}
 # _SOCIAL_HOSTS are additionally pinned to those hosts; the rest only have to be
 # https (or site-relative). `website` is deliberately host-open: it is the
 # school's own domain, which is different for all 15 and unknown in advance.
-_URL_FIELDS = set(_SOCIAL_HOSTS) | {"ttkp_url", "website", "photo", "map_url", "page_url"}
+_URL_FIELDS = set(_SOCIAL_HOSTS) | {"ttkp_url", "website", "photo", "hero", "hero_image",
+                                    "map_url", "page_url"}
 
 # Pre-rendered HTML/JSON blocks. These are assembled below with their own
 # context-correct escaping, so the generic HTML-escape must not touch them.
@@ -321,8 +322,29 @@ def _json_ld(payload):
     """
     return json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
 
+def _asset_exists(url):
+    """True if a /assets/... URL resolves to a file in html/assets/."""
+    prefix = "/assets/"
+    if not url or not url.startswith(prefix):
+        return False
+    return os.path.exists(os.path.join(assets_src, *url[len(prefix):].split("/")))
+
+
+def _hero_image(s):
+    """The detail-page cover: `hero` if the founder sent one, else the card photo.
+
+    Kept separate from `photo` so the Schools listing stays visually consistent
+    (all 15 cards show the school's entrance board) while a school that has sent
+    real photos gets one of them as its cover.
+    """
+    hero = s.get("hero")
+    if _asset_exists(hero):
+        return hero
+    return s.get("photo") if _asset_exists(s.get("photo")) else None
+
+
 def _school_photos(s, lang):
-    """Hero photo first, then any gallery[] entry that is well-named AND on disk.
+    """Cover photo first, then any gallery[] entry that is well-named AND on disk.
 
     A record can name a photo the founder has not actually uploaded yet, so
     existence on disk is what decides. That keeps a half-synced record from
@@ -330,8 +352,9 @@ def _school_photos(s, lang):
     """
     slug = s["slug"]
     photos = []
-    if os.path.exists(os.path.join(assets_src, "schools", slug + ".webp")):
-        photos.append({"url": f"/assets/schools/{slug}.webp", "caption": None})
+    cover = _hero_image(s)
+    if cover:
+        photos.append({"url": cover, "caption": None})
     for item in (s.get("gallery") or []):
         name = str(item.get("file") or "")
         if not _GALLERY_FILE.match(name):
@@ -612,8 +635,7 @@ def _school_fields(s, lang, lab):
         "chairman": s.get("chairman_" + lang),
         "founder": s.get("founder_" + lang),
         "photo": s.get("photo"),
-        "has_photo": "1" if os.path.exists(
-            os.path.join(assets_src, "schools", s["slug"] + ".webp")) else None,
+        "has_photo": "1" if _asset_exists(s.get("photo")) else None,
         "social_youtube": s.get("social", {}).get("youtube"),
         "social_facebook": s.get("social", {}).get("facebook"),
         "social_instagram": s.get("social", {}).get("instagram"),
@@ -644,7 +666,8 @@ def render_school_page(s, lang, data):
     fields = _school_fields(s, lang, lab)
 
     canonical = f"{SITE_ORIGIN}/{lang}/schools/{slug}.html"
-    og_image = f"{SITE_ORIGIN}{s['photo']}" if fields["has_photo"] else f"{SITE_ORIGIN}/assets/logo.webp"
+    cover = _hero_image(s)
+    og_image = f"{SITE_ORIGIN}{cover}" if cover else f"{SITE_ORIGIN}/assets/logo.webp"
     name, place = fields["name"] or "", fields["place"] or ""
     alt = f"{name} - {place}" if place else name
 
@@ -661,7 +684,9 @@ def render_school_page(s, lang, data):
         "alt_ta_url": f"{SITE_ORIGIN}/ta/schools/{slug}.html",
         "og_locale": lab["og_locale"],
         "og_image": og_image,
-        "jsonld": _school_jsonld(s, lang, canonical, og_image if fields["has_photo"] else None),
+        "hero_image": cover,
+        "has_hero": "1" if cover else None,
+        "jsonld": _school_jsonld(s, lang, canonical, og_image if cover else None),
         "stat_tiles": tiles,
         "stats_cols": tile_count or 5,
         "has_stats": "1" if tiles else None,
