@@ -27,6 +27,7 @@ node_modules/
 # Local Claude/Cowork scratch files (session-scoped, not source)
 # NOTE: WORKFLOW.md is intentionally NOT ignored — it is a canonical repo doc.
 IEF-HANDOFF.md
+NEXT-SESSION.md
 PROJECT-*.md
 .claude/
 
