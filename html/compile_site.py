@@ -157,6 +157,17 @@ SCHOOL_LABELS = {
            "donate": "Donate to this school",
            "india_donate": "Donating from India?",
            "donate_note": "Tax-deductible in the United States under IEF's 501(c)(3) status.",
+           "from_india": "From India", "from_us": "From the United States",
+           "direct_to_school": "Straight to this school's own trust account",
+           "via_ttkp": "Sent through Thaithamizh Kalvippani, the trust that runs these schools",
+           "acct_name": "Account name", "acct_type": "Account type",
+           "acct_number": "Account number", "bank": "Bank", "ifsc": "IFSC",
+           "upi": "UPI ID", "urn_80g": "80G URN",
+           "copy": "Copy", "copied": "Copied",
+           "receipt_note": "For an 80G receipt, send the school your name, address and the amount:",
+           "school_donate_page": "The school's own donation page",
+           "ttkp_panel_link": "Bank details for Thaithamizh Kalvippani",
+           "usd_note": "Card or bank transfer via Stripe. Tagged to this school.",
            "og_locale": "en_US"},
     "ta": {"est": "தொடக்கம்", "students": "மாணவர்கள்", "teachers": "ஆசிரியர்கள்", "support": "பணியாளர்கள்",
            "chairman": "பொறுப்பாளர்", "founder": "நிறுவனர்", "phone": "அலைபேசி", "email": "மின்னஞ்சல்",
@@ -177,6 +188,17 @@ SCHOOL_LABELS = {
            "donate": "இந்தப் பள்ளிக்கு நன்கொடை அளிக்க",
            "india_donate": "இந்தியாவிலிருந்து அளிக்கிறீர்களா?",
            "donate_note": "அமெரிக்காவில் IEF-இன் 501(c)(3) நிலையின் கீழ் வரிவிலக்கு பெறத்தக்கது.",
+           "from_india": "இந்தியாவிலிருந்து", "from_us": "அமெரிக்காவிலிருந்து",
+           "direct_to_school": "இந்தப் பள்ளியின் சொந்த அறக்கட்டளைக் கணக்குக்கு நேரடியாக",
+           "via_ttkp": "இப்பள்ளிகளை நடத்தும் தாய்த்தமிழ் கல்விப்பணி வழியாக",
+           "acct_name": "கணக்குப் பெயர்", "acct_type": "கணக்கு வகை",
+           "acct_number": "கணக்கு எண்", "bank": "வங்கி", "ifsc": "IFSC",
+           "upi": "UPI முகவரி", "urn_80g": "80G பதிவெண்",
+           "copy": "நகலெடு", "copied": "நகலெடுக்கப்பட்டது",
+           "receipt_note": "80G ரசீது பெற, தங்கள் பெயர், முகவரி, அளித்த தொகை ஆகியவற்றைப் பள்ளிக்கு அனுப்பவும்:",
+           "school_donate_page": "பள்ளியின் நன்கொடைப் பக்கம்",
+           "ttkp_panel_link": "தாய்த்தமிழ் கல்விப்பணி வங்கிக் கணக்கு விவரங்கள்",
+           "usd_note": "Stripe வழியாக அட்டை அல்லது வங்கிப் பரிமாற்றம். இந்தப் பள்ளிக்கே பதிவாகும்.",
            "og_locale": "ta_IN"},
 }
 
@@ -254,7 +276,7 @@ _URL_FIELDS = set(_SOCIAL_HOSTS) | {"ttkp_url", "website", "photo", "hero", "her
 # context-correct escaping, so the generic HTML-escape must not touch them.
 # Nothing from schools.json may be added here without escaping it at the point
 # it is built.
-_RAW_FIELDS = {"stat_tiles", "gallery_section", "videos_section", "jsonld"}
+_RAW_FIELDS = {"stat_tiles", "gallery_section", "videos_section", "donate_section", "jsonld"}
 
 # Shapes the sync script and schema already enforce. Re-checked here because
 # output encoding and input validation fail in different ways, and both of these
@@ -554,6 +576,142 @@ def _videos_section(videos, lab):
 """
 
 
+def _js_str(value):
+    """A JS string literal, safe to sit inside an Alpine attribute expression."""
+    return _html_escape(json.dumps(str(value), ensure_ascii=False), quote=True)
+
+
+def _copy_row(label, value, key, mono=True):
+    """One <dt>/<dd> pair with a copy-to-clipboard button, matching the India
+    panel already on schools.html."""
+    lab = _html_escape(label, quote=True)
+    val = _html_escape(str(value), quote=True)
+    font = "font-mono " if mono else ""
+    return f"""
+                        <div class="flex justify-between gap-4 items-center"><dt class="text-blue-200/70">{lab}</dt>
+                            <dd class="flex items-center gap-2"><span class="{font}font-semibold text-white text-right break-all">{val}</span>
+                                <button type="button" @click="copy({_js_str(value)}, {_js_str(key)})" aria-label="{lab}" class="flex-none text-blue-200/70 hover:text-teal-300 transition">
+                                    <svg x-show="copied !== {_js_str(key)}" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>
+                                    <svg x-show="copied === {_js_str(key)}" x-cloak class="w-4 h-4 text-teal-300" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                                </button></dd></div>"""
+
+
+def _plain_row(label, value):
+    return (f"""
+                        <div class="flex justify-between gap-4"><dt class="text-blue-200/70">{_html_escape(label, quote=True)}</dt>"""
+            f"""<dd class="font-semibold text-white text-right">{_html_escape(str(value), quote=True)}</dd></div>""")
+
+
+def _india_panel(s, lang, lab):
+    """The rupee route. A school with its own trust account gets that; the rest
+    fall back to the shared Thaithamizh Kalvippani panel on the Schools page.
+
+    Saran's rule (2026-08-24): direct to the school where one exists, because a
+    rupee gift should not take a detour through the parent trust when the school
+    can bank it itself.
+    """
+    direct = (s.get("donate") or {}).get("direct")
+    head = f"""
+                <div class="flex items-center gap-2 mb-1 text-teal-300">
+                    <svg class="w-5 h-5 flex-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2 2 7v2h20V7L12 2zM4 11v7H2v2h20v-2h-2v-7h-2v7h-3v-7h-2v7h-3v-7H6v7H4v-7z"/></svg>
+                    <h3 class="text-sm font-bold uppercase tracking-widest">{_html_escape(lab['from_india'], quote=True)}</h3>
+                    <span class="text-[10px] font-bold uppercase tracking-widest bg-teal-400 text-slate-950 rounded-full px-2 py-0.5">80G</span>
+                </div>"""
+
+    if not direct:
+        # No account of its own: point at the TTKP panel, which is on the page
+        # the visitor just came from.
+        return f"""
+            <div class="rounded-2xl bg-slate-950/50 ring-1 ring-white/15 p-5 text-left">{head}
+                <p class="text-xs text-blue-100/80 leading-relaxed mb-4">{_html_escape(lab['via_ttkp'], quote=True)}</p>
+                <a href="/{lang}/schools.html#india-donate" class="inline-flex items-center gap-1.5 text-sm font-bold text-teal-300 hover:text-teal-200 transition">
+                    {_html_escape(lab['ttkp_panel_link'], quote=True)} <span aria-hidden="true">&#8594;</span>
+                </a>
+            </div>"""
+
+    rows = [_plain_row(lab["acct_name"], direct.get("account_name_" + lang) or direct["account_name_ta"])]
+    if direct.get("account_type_" + lang):
+        rows.append(_plain_row(lab["acct_type"], direct["account_type_" + lang]))
+    rows.append(_copy_row(lab["acct_number"], direct["account_number"], "acc"))
+    if direct.get("bank_" + lang):
+        rows.append(_plain_row(lab["bank"], direct["bank_" + lang]))
+    rows.append(_copy_row(lab["ifsc"], direct["ifsc"], "ifsc"))
+    if direct.get("upi"):
+        rows.append(_copy_row(lab["upi"], direct["upi"], "upi"))
+    if direct.get("tax_80g"):
+        rows.append(_plain_row(lab["urn_80g"], direct["tax_80g"]))
+
+    # How to claim the 80G receipt. Deliberately says "contact the school" and
+    # nothing more: their own page asks for Aadhaar and PAN copies, and IEF's
+    # site is not the place to solicit government ID.
+    contacts = []
+    if direct.get("receipt_whatsapp"):
+        wa = re.sub(r"[^0-9]", "", direct["receipt_whatsapp"])
+        contacts.append(f'<a href="https://wa.me/{wa}" target="_blank" rel="noopener" '
+                        f'class="font-semibold text-teal-300 hover:text-teal-200 transition">WhatsApp</a>')
+    if direct.get("receipt_email"):
+        em = _html_escape(direct["receipt_email"], quote=True)
+        contacts.append(f'<a href="mailto:{em}" class="font-semibold text-teal-300 hover:text-teal-200 '
+                        f'transition break-all">{em}</a>')
+    receipt = ""
+    if contacts:
+        receipt = (f"""
+                <p class="text-[11px] text-blue-100/70 leading-relaxed mt-4 pt-4 border-t border-white/10">"""
+                   f"""{_html_escape(lab['receipt_note'], quote=True)} {' &middot; '.join(contacts)}</p>""")
+
+    own_page = ""
+    if _safe_url(direct.get("url")):
+        own_page = (f"""
+                <p class="mt-3"><a href="{_html_escape(direct['url'], quote=True)}" target="_blank" rel="noopener" """
+                    f"""class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-300 hover:text-teal-200 transition">"""
+                    f"""{_html_escape(lab['school_donate_page'], quote=True)} <span aria-hidden="true">&#8599;</span></a></p>""")
+
+    return f"""
+            <div class="rounded-2xl bg-slate-950/50 ring-1 ring-white/15 p-5 text-left"
+                 x-data="{{ copied: '', copy(text, key) {{ navigator.clipboard.writeText(text); this.copied = key; setTimeout(() => this.copied = '', 1500); }} }}">{head}
+                <p class="text-xs text-blue-100/80 leading-relaxed mb-4">{_html_escape(lab['direct_to_school'], quote=True)}</p>
+                <dl class="space-y-2.5 text-sm">{''.join(rows)}
+                </dl>{receipt}{own_page}
+            </div>"""
+
+
+def _donate_section(s, lang, lab, donate_url):
+    """Two routes side by side: rupees to India, dollars through IEF's 501(c)(3).
+
+    Both always render. A donor in India who lands here should not have to work
+    out that the Stripe button charges in dollars, and a US donor should still
+    see that the school banks its own rupee gifts.
+    """
+    india = _india_panel(s, lang, lab)
+    return f"""
+<!-- SUPPORT THIS SCHOOL -->
+<section class="py-14 px-6 bg-slate-950">
+    <div class="max-w-5xl mx-auto rounded-3xl hero-gradient p-8 md:p-10 shadow-xl">
+        <div class="text-center mb-8">
+            <h2 class="text-2xl md:text-3xl font-black text-white mb-3">{_html_escape(lab['support_heading'], quote=True)}</h2>
+            <p class="text-blue-100 text-sm md:text-base leading-relaxed max-w-2xl mx-auto">{_html_escape(lab['support_body'], quote=True)}</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4 items-start">{india}
+            <div class="rounded-2xl bg-slate-950/50 ring-1 ring-white/15 p-5 text-left flex flex-col h-full">
+                <div class="flex items-center gap-2 mb-1 text-teal-300">
+                    <svg class="w-5 h-5 flex-none" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4V6h16v12z"/></svg>
+                    <h3 class="text-sm font-bold uppercase tracking-widest">{_html_escape(lab['from_us'], quote=True)}</h3>
+                    <span class="text-[10px] font-bold uppercase tracking-widest bg-teal-400 text-slate-950 rounded-full px-2 py-0.5">501(c)(3)</span>
+                </div>
+                <p class="text-xs text-blue-100/80 leading-relaxed mb-5">{_html_escape(lab['usd_note'], quote=True)}</p>
+                <a href="{_html_escape(donate_url, quote=True)}" target="_blank" rel="noopener"
+                   class="mt-auto inline-flex items-center justify-center gap-2 bg-white text-blue-900 px-6 py-3.5 rounded-full font-bold hover:shadow-2xl hover:scale-[1.02] transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    {_html_escape(lab['donate'], quote=True)}
+                </a>
+                <p class="text-[11px] text-blue-200/70 mt-3">{_html_escape(lab['donate_note'], quote=True)}</p>
+            </div>
+        </div>
+    </div>
+</section>
+"""
+
+
 def _page_description(s, lang):
     """Meta/OG description, assembled clause by clause so a record missing its
     year or its counts still reads as a sentence."""
@@ -720,10 +878,7 @@ def render_school_page(s, lang, data):
                                 ("website", "social_youtube", "social_facebook", "social_instagram")) else None,
         "gallery_section": _gallery_section(_school_photos(s, lang), alt, lab),
         "videos_section": _videos_section(_school_videos(s, lang), lab),
-        "donate_url": donate_url,
-        "donate_label": lab["donate"], "india_donate_label": lab["india_donate"],
-        "donate_note": lab["donate_note"],
-        "support_heading": lab["support_heading"], "support_body": lab["support_body"],
+        "donate_section": _donate_section(s, lang, lab, donate_url),
     })
     with open(school_page_path, encoding="utf-8") as f:
         template = f.read()

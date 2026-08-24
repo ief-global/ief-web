@@ -78,7 +78,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-medavakkam"
+        "ref": "school-medavakkam",
+        "direct": null
       },
       "photo": "/assets/schools/medavakkam.webp",
       "hero": null,
@@ -124,7 +125,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-ambattur"
+        "ref": "school-ambattur",
+        "direct": null
       },
       "photo": "/assets/schools/ambattur.webp",
       "hero": null,
@@ -170,7 +172,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-kundrathur"
+        "ref": "school-kundrathur",
+        "direct": null
       },
       "photo": "/assets/schools/kundrathur.webp",
       "hero": null,
@@ -216,7 +219,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-vallalar-nagar"
+        "ref": "school-vallalar-nagar",
+        "direct": null
       },
       "photo": "/assets/schools/vallalar-nagar.webp",
       "hero": null,
@@ -262,7 +266,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-vadakadu"
+        "ref": "school-vadakadu",
+        "direct": null
       },
       "photo": "/assets/schools/vadakadu.webp",
       "hero": null,
@@ -308,7 +313,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-mettur"
+        "ref": "school-mettur",
+        "direct": null
       },
       "photo": "/assets/schools/mettur.webp",
       "hero": null,
@@ -354,7 +360,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-pollachi"
+        "ref": "school-pollachi",
+        "direct": null
       },
       "photo": "/assets/schools/pollachi.webp",
       "hero": null,
@@ -437,8 +444,8 @@
         },
         {
           "file": "g05.webp",
-          "caption_ta": "விவசாயியுடன் இணைந்து நெல் நடவுப் பயிற்சி",
-          "caption_en": "Learning to transplant paddy alongside a farmer"
+          "caption_ta": "பள்ளி தாளாளருடன் இணைந்து நெல் நடவுப் பயிற்சி",
+          "caption_en": "Learning to transplant paddy alongside the school's correspondent"
         },
         {
           "file": "g06.webp",
@@ -452,7 +459,22 @@
         }
       ],
       "donate": {
-        "ref": "school-pallikaranai"
+        "ref": "school-pallikaranai",
+        "direct": {
+          "url": "https://www.baavaanarpalli.org/donate",
+          "account_name_ta": "பாவாணர் தமிழ்வழிக் கல்வி அறக்கட்டளை",
+          "account_name_en": "Pavanar Thamizhvazhi Kalvi Arakkattalai",
+          "account_type_ta": "நடப்புக் கணக்கு",
+          "account_type_en": "Current account",
+          "account_number": "6231350551",
+          "bank_ta": "இந்திய வங்கி, பள்ளிக்கரணை கிளை",
+          "bank_en": "Indian Bank, Pallikaranai branch",
+          "ifsc": "IDIB000P165",
+          "upi": "9003154649pav@indianbk",
+          "tax_80g": "AACTP5830DE20241",
+          "receipt_whatsapp": "+91 63696 84998",
+          "receipt_email": "pavanarschool@gmail.com"
+        }
       },
       "photo": "/assets/schools/pallikaranai.webp",
       "hero": "/assets/schools/pallikaranai/hero.webp",
@@ -498,7 +520,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-perur"
+        "ref": "school-perur",
+        "direct": null
       },
       "photo": "/assets/schools/perur.webp",
       "hero": null,
@@ -544,7 +567,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-perunjunai"
+        "ref": "school-perunjunai",
+        "direct": null
       },
       "photo": "/assets/schools/perunjunai.webp",
       "hero": null,
@@ -590,7 +614,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-thindivanam"
+        "ref": "school-thindivanam",
+        "direct": null
       },
       "photo": "/assets/schools/thindivanam.webp",
       "hero": null,
@@ -636,7 +661,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-puthuppattinam"
+        "ref": "school-puthuppattinam",
+        "direct": null
       },
       "photo": "/assets/schools/puthuppattinam.webp",
       "hero": null,
@@ -682,7 +708,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-sankarankovil"
+        "ref": "school-sankarankovil",
+        "direct": null
       },
       "photo": "/assets/schools/sankarankovil.webp",
       "hero": null,
@@ -728,7 +755,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-palladam"
+        "ref": "school-palladam",
+        "direct": null
       },
       "photo": "/assets/schools/palladam.webp",
       "hero": null,
@@ -774,7 +802,8 @@
       "videos": [],
       "gallery": [],
       "donate": {
-        "ref": "school-singanur"
+        "ref": "school-singanur",
+        "direct": null
       },
       "photo": "/assets/schools/singanur.webp",
       "hero": null,

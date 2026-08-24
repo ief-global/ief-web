@@ -266,6 +266,95 @@
             "ref": {
               "type": "string",
               "pattern": "^school-[a-z0-9-]+$"
+            },
+            "direct": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "description": "The school's OWN India donation route, when it has one. Rendered in place of the shared Thaithamizh Kalvippani panel so rupee gifts reach the school directly. Null means fall back to the TTKP panel; the IEF Stripe link (donate.ref) is always offered alongside for USD.",
+              "required": [
+                "account_name_ta",
+                "account_number",
+                "ifsc"
+              ],
+              "properties": {
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^https://"
+                },
+                "account_name_ta": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "account_name_en": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_type_ta": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_type_en": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_number": {
+                  "type": "string",
+                  "pattern": "^[0-9]{6,20}$"
+                },
+                "bank_ta": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "bank_en": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ifsc": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{4}0[A-Z0-9]{6}$"
+                },
+                "upi": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[\\w.\\-]{2,}@[A-Za-z]{2,}$"
+                },
+                "tax_80g": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "receipt_whatsapp": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "receipt_email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
             }
           }
         },
