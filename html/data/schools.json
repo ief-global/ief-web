@@ -7,9 +7,40 @@
       "Keep name_ta/address_ta as real Tamil (from TTKP sources), not transliterations. name_en values are transliterations — flag for Saran's review before launch.",
       "donate.ref is appended to the shared Stripe payment link as ?client_reference_id=<ref> for per-school attribution.",
       "photo paths point to /assets/schools/<slug>.webp (1200px wide, ~80% quality). See .claude/skills/school-cards/SKILL.md for the image pipeline.",
-      "name_en/chairman_en/founder_en are transliterations of the Tamil source (thaitamilkalvippani.org) — Saran to review before production."
+      "name_en/chairman_en/founder_en are transliterations of the Tamil source (thaitamilkalvippani.org) — Saran to review before production.",
+      "schema v2: website / videos / gallery / updated are fed by the founder intake form via tools/sync_schools.py. Do not hand-edit them except to fix a bad sync.",
+      "frozen_fields are never written by the sync script. Corrections to them arrive as free text in the form and are applied by hand.",
+      "compile_site.py HTML-escapes every value and allowlists every URL host on output. Keep that; schools.json now has outside authors."
     ],
-    "shared_stripe_link": "https://donate.stripe.com/dRmbJ0fSo8i58fn4L8dby00"
+    "shared_stripe_link": "https://donate.stripe.com/dRmbJ0fSo8i58fn4L8dby00",
+    "schema_version": 2,
+    "frozen_fields": [
+      "slug",
+      "name_ta",
+      "name_en",
+      "place_ta",
+      "place_en",
+      "address_ta",
+      "address_en",
+      "year_started",
+      "founder_ta",
+      "founder_en",
+      "chairman_ta",
+      "chairman_en",
+      "phone",
+      "email",
+      "ttkp_url",
+      "donate.ref"
+    ],
+    "intake": {
+      "process": "docs/BLUEPRINT-schools-data-refresh.md",
+      "cadence": "termly: June / October / February",
+      "form_url": null,
+      "form_prefill_param": null,
+      "responses_csv_url": null,
+      "drive_root_folder_id": null,
+      "last_sync": null
+    }
   },
   "schools": [
     {
@@ -21,6 +52,8 @@
       "address_ta": "இராசாராம் தெரு, அரங்கநாதபுரம், மேடவாக்கம், சென்னை - 600 100",
       "address_en": "Rajaram Street, Aranganathapuram, Medavakkam, Chennai - 600 100",
       "year_started": 1991,
+      "founder_ta": "தமிழ்வழிக் கல்விச்சுடர் இறை.பொற்கொடி",
+      "founder_en": "Irai Porkodi",
       "chairman_ta": "திருமலை தமிழரசன்",
       "chairman_en": "Thirumalai Thamizharasan",
       "phone": "+91 98846 33725",
@@ -41,13 +74,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-medavakkam"
       },
       "photo": "/assets/schools/medavakkam.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/medavakkam.htm",
-      "founder_ta": "தமிழ்வழிக் கல்விச்சுடர் இறை.பொற்கொடி",
-      "founder_en": "Irai Porkodi"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "ambattur",
@@ -58,6 +98,8 @@
       "address_ta": "1, துலுக்கானத்தம்மன் கோவில் தெரு, வெங்கடாபுரம், அம்பத்தூர், சென்னை - 600 053",
       "address_en": "1, Thulukkanathamman Koil Street, Venkatapuram, Ambattur, Chennai - 600 053",
       "year_started": 1993,
+      "founder_ta": "தோழர் தியாகு",
+      "founder_en": "Thozhar Thiyagu",
       "chairman_ta": "சிவ காளிதாசன்",
       "chairman_en": "Siva Kalidasan",
       "phone": "+91 92832 22988",
@@ -78,13 +120,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-ambattur"
       },
       "photo": "/assets/schools/ambattur.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/ambaththur.htm",
-      "founder_ta": "தோழர் தியாகு",
-      "founder_en": "Thozhar Thiyagu"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "kundrathur",
@@ -95,6 +144,8 @@
       "address_ta": "10, திருநீலகண்டர் சாலை, சேக்கிழார் நகர், குன்றத்தூர், காஞ்சிபுரம் மாவட்டம் - 600 069",
       "address_en": "10, Thiruneelakandar Road, Sekkizhar Nagar, Kundrathur, Kanchipuram District - 600 069",
       "year_started": 1994,
+      "founder_ta": "புலவர் வெற்றிச்செழியன்",
+      "founder_en": "Pulavar Vetrichezhiyan",
       "chairman_ta": "புலவர் வெற்றிச்செழியன்",
       "chairman_en": "Pulavar Vetrichezhiyan",
       "phone": "+91 98409 77343",
@@ -115,13 +166,20 @@
         "facebook": "https://www.facebook.com/paaventharthamizhpalli",
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-kundrathur"
       },
       "photo": "/assets/schools/kundrathur.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/kuntrathur.htm",
-      "founder_ta": "புலவர் வெற்றிச்செழியன்",
-      "founder_en": "Pulavar Vetrichezhiyan"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "vallalar-nagar",
@@ -132,6 +190,8 @@
       "address_ta": "1/602, வள்ளலார் நகர் கிழக்கு, திருப்பூர் - 641 604",
       "address_en": "1/602, Vallalar Nagar East, Tiruppur - 641 604",
       "year_started": 1995,
+      "founder_ta": "கு.ந.தங்கராசு",
+      "founder_en": "K. N. Thangarasu",
       "chairman_ta": "கு.ந.தங்கராசு",
       "chairman_en": "K. N. Thangarasu",
       "phone": "+91 98439 44044",
@@ -152,13 +212,20 @@
         "facebook": null,
         "instagram": "https://www.instagram.com/thangarajthaitamil/"
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-vallalar-nagar"
       },
       "photo": "/assets/schools/vallalar-nagar.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/vallalar_nagar.htm",
-      "founder_ta": "கு.ந.தங்கராசு",
-      "founder_en": "K. N. Thangarasu"  
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "vadakadu",
@@ -169,6 +236,8 @@
       "address_ta": "ஆலங்குடி வட்டம், புதுக்கோட்டை மாவட்டம், வடகாடு - 622 304",
       "address_en": "Alangudi Taluk, Pudukkottai District, Vadakadu - 622 304",
       "year_started": 1997,
+      "founder_ta": "மு. இராசா",
+      "founder_en": "M. Rasa",
       "chairman_ta": "தி. இரஞ்சனி",
       "chairman_en": "T. Ranjani",
       "phone": "+91 90478 20900",
@@ -189,13 +258,20 @@
         "facebook": "https://www.facebook.com/thaitamilraja.amuthan",
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-vadakadu"
       },
       "photo": "/assets/schools/vadakadu.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/vadakadu.htm",
-      "founder_ta": "மு. இராசா",
-      "founder_en": "M. Rasa"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "mettur",
@@ -206,6 +282,8 @@
       "address_ta": "67/ஏ பவானி நெடுஞ்சாலை, மாதையன் குட்டை, மேட்டூர் அணை, சேலம் மாவட்டம் - 636 452",
       "address_en": "67/A Bhavani Highway, Mathaiyan Kuttai, Mettur Dam, Salem District - 636 452",
       "year_started": 1998,
+      "founder_ta": "தா.செ. கொளத்தூர் மணி",
+      "founder_en": "Kolathur Mani",
       "chairman_ta": "தனலட்சுமி",
       "chairman_en": "Thanalakshmi",
       "phone": "+91 97514 27824",
@@ -226,13 +304,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-mettur"
       },
       "photo": "/assets/schools/mettur.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/mettur.htm",
-      "founder_ta": "தா.செ. கொளத்தூர் மணி",
-      "founder_en": "Kolathur Mani"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "pollachi",
@@ -243,6 +328,8 @@
       "address_ta": "கள்ளிப்பாளையம் புதூர், மாக்கினாம்பட்டி (அஞ்சல்), பொள்ளாச்சி - 642 003",
       "address_en": "Kallipalayam Pudur, Makkinampatti (Post), Pollachi - 642 003",
       "year_started": 1998,
+      "founder_ta": "பெரு. வேலுமணி",
+      "founder_en": "Peru. Velumani",
       "chairman_ta": "வே. பாரதி",
       "chairman_en": "V. Bharathi",
       "phone": "+91 98651 07107",
@@ -263,13 +350,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-pollachi"
       },
       "photo": "/assets/schools/pollachi.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/pollachi.htm",
-      "founder_ta": "பெரு. வேலுமணி",
-      "founder_en": "Peru. Velumani"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "pallikaranai",
@@ -280,33 +374,94 @@
       "address_ta": "1, முதல் தெரு, அஷ்டலட்சுமி அவென்யூ, பள்ளிக்கரணை, சென்னை - 600 100",
       "address_en": "1, First Street, Ashtalakshmi Avenue, Pallikaranai, Chennai - 600 100",
       "year_started": 1999,
-      "chairman_ta": "மாந்தநேயன்",
-      "chairman_en": "Manthaneyan",
+      "founder_ta": "பாவாணர் தமிழ்வழிக் கல்வி அறக்கட்டளை",
+      "founder_en": "Pavanar Tamil Medium Education Trust",
+      "chairman_ta": "தூ. வ. மாந்தநேயன்",
+      "chairman_en": "Thoo. Va. Manthaneyan",
       "phone": "+91 90031 54649",
       "email": "pavanarschool@gmail.com",
       "students": {
-        "boys": 31,
-        "girls": 33,
-        "total": 64
+        "boys": 25,
+        "girls": 29,
+        "total": 54
       },
       "staff": {
-        "teachers": 5,
-        "part_time": 4,
+        "teachers": 6,
+        "part_time": 3,
         "support": 1,
         "total": 10
       },
       "social": {
-        "youtube": null,
-        "facebook": null,
-        "instagram": null
+        "youtube": "https://www.youtube.com/@pavanarpalli",
+        "facebook": "https://www.facebook.com/share/1Bs5V5qdQN/",
+        "instagram": "https://www.instagram.com/pavanar_palli"
       },
+      "website": "https://www.baavaanarpalli.org/",
+      "videos": [
+        {
+          "id": "G9wD24InzVE",
+          "title_ta": null,
+          "title_en": null
+        },
+        {
+          "id": "RCR84gHYfx4",
+          "title_ta": null,
+          "title_en": null
+        },
+        {
+          "id": "vCTEbsGzNCI",
+          "title_ta": null,
+          "title_en": null
+        }
+      ],
+      "gallery": [
+        {
+          "file": "g01.webp",
+          "caption_ta": "மாமரத்தடியில் இயற்கைப் பாடம்",
+          "caption_en": "A nature lesson under the mango tree"
+        },
+        {
+          "file": "g02.webp",
+          "caption_ta": "மாமரம் ஏறி மாங்காய் பறிக்கும் மாணவன்",
+          "caption_en": "Climbing for mangoes in the school garden"
+        },
+        {
+          "file": "g03.webp",
+          "caption_ta": "மாணவர் தேர்தல் 2025-2026: ஒழுங்குத் துறை அமைச்சர்",
+          "caption_en": "Student election 2025-26: the elected Discipline Minister"
+        },
+        {
+          "file": "g04.webp",
+          "caption_ta": "மணலில் நிலத்தோற்ற மாதிரி வடிக்கும் மாணவர்கள்",
+          "caption_en": "Students shaping a landform model in sand"
+        },
+        {
+          "file": "g05.webp",
+          "caption_ta": "விவசாயியுடன் இணைந்து நெல் நடவுப் பயிற்சி",
+          "caption_en": "Learning to transplant paddy alongside a farmer"
+        },
+        {
+          "file": "g06.webp",
+          "caption_ta": "பள்ளித் தோட்டத்தில் வாழைக்குலை அறுவடை",
+          "caption_en": "Harvesting bananas from the school garden"
+        },
+        {
+          "file": "g07.webp",
+          "caption_ta": "நீதிமன்றத்திற்குக் கல்விச் சுற்றுலா",
+          "caption_en": "A field visit to the court"
+        }
+      ],
       "donate": {
         "ref": "school-pallikaranai"
       },
       "photo": "/assets/schools/pallikaranai.webp",
+      "hero": "/assets/schools/pallikaranai/hero.webp",
       "ttkp_url": "https://thaitamilkalvippani.org/pallikaranai.htm",
-      "founder_ta": "பாவாணர் தமிழ்வழிக் கல்வி அறக்கட்டளை",
-      "founder_en": "Pavanar Tamil Medium Education Trust"
+      "updated": {
+        "data": "2026-08-23",
+        "photos": "2026-08-23",
+        "term": "2026-pilot"
+      }
     },
     {
       "slug": "perur",
@@ -317,6 +472,8 @@
       "address_ta": "பேரூர் ஆதீனக் கல்லூரி வளாகம், சிறுவாணி முதன்மைச் சாலை, பேரூர், கோவை - 641 010",
       "address_en": "Perur Adheenam College Campus, Siruvani Main Road, Perur, Coimbatore - 641 010",
       "year_started": null,
+      "founder_ta": null,
+      "founder_en": null,
       "chairman_ta": null,
       "chairman_en": null,
       "phone": null,
@@ -337,11 +494,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-perur"
       },
       "photo": "/assets/schools/perur.webp",
-      "ttkp_url": null
+      "hero": null,
+      "ttkp_url": null,
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "perunjunai",
@@ -352,6 +518,8 @@
       "address_ta": "பெருஞ்சுனை ஊரகம், அன்னவாசல் வட்டம், இராசகோபாலபுரம் அ.நி, புதுக்கோட்டை - 622 101",
       "address_en": "Perunjunai Village, Annavasal Taluk, Rajagopalapuram, Pudukkottai - 622 101",
       "year_started": 2000,
+      "founder_ta": "பா. மங்கையர்க்கரசி",
+      "founder_en": "P. Mangaiyarkarasi",
       "chairman_ta": "சு. பாபு இராஜேந்திரன்",
       "chairman_en": "S. Babu Rajendran",
       "phone": "+91 94420 43330",
@@ -372,13 +540,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-perunjunai"
       },
       "photo": "/assets/schools/perunjunai.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/perunjunai.htm",
-      "founder_ta": "பா. மங்கையர்க்கரசி",
-      "founder_en": "P. Mangaiyarkarasi"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "thindivanam",
@@ -389,6 +564,8 @@
       "address_ta": "மாரியம்மன் கோவில் தெரு வடக்கு, ரோசானை, திண்டிவனம், விழுப்புரம் மாவட்டம் - 604 001",
       "address_en": "Mariamman Koil Street North, Rosanai, Thindivanam, Villupuram District - 604 001",
       "year_started": 2000,
+      "founder_ta": "பேராசிரியர் ஏ.ஹெச். ரகுமான்",
+      "founder_en": "Prof. A. H. Rahman",
       "chairman_ta": "மு. பூபால்",
       "chairman_en": "M. Boopal",
       "phone": "+91 94426 22970",
@@ -409,13 +586,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-thindivanam"
       },
       "photo": "/assets/schools/thindivanam.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/thindivanam.htm",
-      "founder_ta": "பேராசிரியர் ஏ.ஹெச். ரகுமான்",
-      "founder_en": "Prof. A. H. Rahman"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "puthuppattinam",
@@ -426,6 +610,8 @@
       "address_ta": "பாவாணர் தெரு, காந்தி நகர், விட்டிலாபுரம் சாலை, புதுப்பட்டினம் - 603 102",
       "address_en": "Pavanar Street, Gandhi Nagar, Vittilapuram Road, Puthuppattinam - 603 102",
       "year_started": 2000,
+      "founder_ta": "சு. முத்து",
+      "founder_en": "S. Muthu",
       "chairman_ta": "மனோகரன்",
       "chairman_en": "Manoharan",
       "phone": "+91 94441 43800",
@@ -446,13 +632,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-puthuppattinam"
       },
       "photo": "/assets/schools/puthuppattinam.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/puthuppattinam.htm",
-      "founder_ta": "சு. முத்து",
-      "founder_en": "S. Muthu"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "sankarankovil",
@@ -463,6 +656,8 @@
       "address_ta": "127, பாரதியார் 8-ம் தெரு, இலவன்குளம் ரோடு, சங்கரன்கோயில், தென்காசி மாவட்டம்",
       "address_en": "127, Bharathiyar 8th Street, Ilavankulam Road, Sankarankovil, Tenkasi District",
       "year_started": 2000,
+      "founder_ta": "முனைவர் வே. சங்கர்ராம்",
+      "founder_en": "Dr. V. Sankarram",
       "chairman_ta": "மு.எ. சதீஷ் கனககுரு",
       "chairman_en": "M. E. Sathish Kanagaguru",
       "phone": "+91 90959 17522",
@@ -483,13 +678,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-sankarankovil"
       },
       "photo": "/assets/schools/sankarankovil.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/sankaran_kovil.htm",
-      "founder_ta": "முனைவர் வே. சங்கர்ராம்",
-      "founder_en": "Dr. V. Sankarram"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "palladam",
@@ -500,6 +702,8 @@
       "address_ta": "338/1, தெற்குப் பாளையம், மங்கலம் சாலை, பல்லடம் - 641 664",
       "address_en": "338/1, Therku Palayam, Mangalam Road, Palladam - 641 664",
       "year_started": 2004,
+      "founder_ta": "நா. இராசேசுக்கண்ணா",
+      "founder_en": "N. Rajesh Kanna",
       "chairman_ta": "நா. இராசேசுக்கண்ணா",
       "chairman_en": "N. Rajesh Kanna",
       "phone": "+91 98422 93736",
@@ -520,13 +724,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-palladam"
       },
       "photo": "/assets/schools/palladam.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/palladam.htm",
-      "founder_ta": "நா. இராசேசுக்கண்ணா",
-      "founder_en": "N. Rajesh Kanna"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     },
     {
       "slug": "singanur",
@@ -537,6 +748,8 @@
       "address_ta": "பொங்கலூர்ச் சாலை, சிங்கனூர், மாதப்பூர்(அ), பல்லடம்(வ), திருப்பூர் - 641 664",
       "address_en": "Pongalur Road, Singanur, Madhapur (Post), Palladam (Taluk), Tiruppur - 641 664",
       "year_started": 2012,
+      "founder_ta": "அ. சுப்பிரமணியன்",
+      "founder_en": "A. Subramanian",
       "chairman_ta": "அ. சுப்பிரமணியன்",
       "chairman_en": "A. Subramanian",
       "phone": "+91 99425 71195",
@@ -557,13 +770,20 @@
         "facebook": null,
         "instagram": null
       },
+      "website": null,
+      "videos": [],
+      "gallery": [],
       "donate": {
         "ref": "school-singanur"
       },
       "photo": "/assets/schools/singanur.webp",
+      "hero": null,
       "ttkp_url": "https://thaitamilkalvippani.org/singanur_tirupur.htm",
-      "founder_ta": "அ. சுப்பிரமணியன்",
-      "founder_en": "A. Subramanian"
+      "updated": {
+        "data": null,
+        "photos": null,
+        "term": null
+      }
     }
   ]
 }

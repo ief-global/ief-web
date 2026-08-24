@@ -67,6 +67,26 @@ Target: `html/assets/schools/<slug>.webp`, **1200px wide, quality ~80, aim
 3. Missing photo → the generator must fall back to the branded gradient
    (`hero-gradient`), never a broken `<img>`.
 
+**Founder-supplied photos take a different path.** The steps above are for the
+single card thumbnail scraped from TTKP. When a founder sends a batch of phone
+photos, Saran drops them into `html/assets/schools/<slug>/` and runs:
+
+```bash
+python tools/import_school_photos.py <slug> --hero <filename-substring>
+```
+
+That produces `hero.webp` (the detail-page cover) plus `g01.webp`… in filename
+order, caps the long edge at 1200, strips EXIF — phone photos of a school carry
+GPS — bakes in the orientation tag before stripping it, and deletes the
+originals, since `html/assets/` is committed and copied wholesale into `dist/`.
+It prints the `hero` and `gallery` JSON to paste into the record. Write the
+captions by hand in both languages after looking at the photos; the tool
+deliberately does not write `schools.json`.
+
+`hero` is the detail-page cover and `photo` is the card thumbnail. Keeping them
+separate lets the Schools listing stay visually consistent across all 15 cards
+while a school with real photos gets one of its own as a cover.
+
 ## Workflow C — render the cards (generator contract)
 
 `compile_site.py` gains one pre-pass: a marker in the source page is replaced

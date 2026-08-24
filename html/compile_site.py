@@ -3,7 +3,13 @@ import os
 import re
 import json
 import shutil
+import datetime
 import urllib.parse
+from html import escape as _html_escape
+
+# Public origin. Used for canonical/og/hreflang URLs and sitemap.xml, which must
+# be absolute. Keep in sync with wrangler.toml / the Cloudflare Pages domain.
+SITE_ORIGIN = "https://ief-global.org"
 
 # Explicit paths mapping across your NVMe SSD and 1TB HDD storage
 source_dir = os.path.dirname(os.path.abspath(__file__))
@@ -44,10 +50,24 @@ def process_file(file_path):
     if not os.path.exists(file_path):
         print(f"⚠️ Warning: Component missing: {file_path}")
         return f""
-        
+
     with open(file_path, 'r', encoding='utf-8') as f:
         content = f.read()
-        
+
+    return process_content(content)
+
+
+def process_content(content):
+    """Resolve SSI includes in an already-loaded string.
+
+    Split out of process_file so the per-school detail pages can substitute
+    their {{fields}} FIRST and resolve includes afterwards. That ordering
+    matters: it lets one template serve both languages via
+    <!--#include virtual="/parts/nav-{{lang}}.html" -->, and it guarantees the
+    shared nav/footer/donate-modal partials are never themselves exposed to
+    field substitution.
+    """
+
     def replace_match(match):
         if len(match.groups()) > 0:
             virtual_path = match.group(1)
@@ -76,13 +96,66 @@ def process_file(file_path):
 # edit the JSON (content) or SCHOOL_CARD_TEMPLATE (style) and rebuild.
 schools_data_path = os.path.join(source_dir, "data", "schools.json")
 
+# One template serves both languages. The blueprint specced school-page-en.html
+# plus a -ta.html mirror; a single file driven by {{lang}} is used instead so the
+# two can never drift apart, which is the failure the bilingual-parity rule in
+# CLAUDE.md exists to prevent. Language enters through the labels and through
+# <!--#include virtual="/parts/nav-{{lang}}.html" -->.
+school_page_path = os.path.join(source_dir, "parts", "school-page.html")
+
+_schools_cache = None
+
+
+def _load_schools():
+    """Read schools.json once; it is walked 32 times per build."""
+    global _schools_cache
+    if _schools_cache is None:
+        with open(schools_data_path, encoding="utf-8") as f:
+            _schools_cache = json.load(f)
+    return _schools_cache
+
+
 SCHOOL_LABELS = {
     "en": {"est": "Est.", "students": "Students", "teachers": "Teachers", "support": "Support staff",
            "chairman": "Correspondent", "founder": "Founder", "phone": "Phone", "email": "Email",
-           "map": "Map", "visit": "School page"},
+           "map": "Map", "visit": "School page",
+           # detail page
+           "boys": "Boys", "girls": "Girls", "years": "Years of service",
+           "students_total": "Total students",
+           "about": "About the school", "contact": "Contact", "address": "Address",
+           "follow": "Find them online", "website": "School website",
+           "ttkp": "Thaithamizh Kalvippani page",
+           "all_schools": "All schools",
+           "photos": "Photos", "videos": "Videos",
+           "play": "Play video",
+           "support_heading": "Support this school",
+           "support_body": "Every donation goes towards teaching these children in their mother tongue "
+                           "— teachers' salaries, books, uniforms and midday meals. Gifts made here are "
+                           "tagged to this school.",
+           "donate": "Donate to this school",
+           "india_donate": "Donating from India?",
+           "donate_note": "Tax-deductible in the United States under IEF's 501(c)(3) status.",
+           "og_locale": "en_US"},
     "ta": {"est": "தொடக்கம்", "students": "மாணவர்கள்", "teachers": "ஆசிரியர்கள்", "support": "பணியாளர்கள்",
            "chairman": "பொறுப்பாளர்", "founder": "நிறுவனர்", "phone": "அலைபேசி", "email": "மின்னஞ்சல்",
-           "map": "வரைபடம்", "visit": "பள்ளியின் பக்கம்"},
+           "map": "வரைபடம்", "visit": "பள்ளியின் பக்கம்",
+           # detail page
+           "boys": "மாணவர்கள்", "girls": "மாணவிகள்", "years": "ஆண்டுகள் சேவை",
+           "students_total": "மொத்த மாணவர்கள்",
+           "about": "பள்ளியைப் பற்றி", "contact": "தொடர்பு", "address": "முகவரி",
+           "follow": "இணையத்தில் காண", "website": "பள்ளியின் இணையதளம்",
+           "ttkp": "தாய்த்தமிழ் கல்விப்பணி பக்கம்",
+           "all_schools": "அனைத்துப் பள்ளிகளும்",
+           "photos": "படங்கள்", "videos": "காணொளிகள்",
+           "play": "காணொளியைக் காண",
+           "support_heading": "இந்தப் பள்ளிக்கு ஆதரவளியுங்கள்",
+           "support_body": "உங்கள் ஒவ்வொரு நன்கொடையும் இக்குழந்தைகளுக்குத் தாய்மொழியில் கல்வி வழங்கப் "
+                           "பயன்படுகிறது — ஆசிரியர்களின் ஊதியம், புத்தகங்கள், சீருடைகள், மதிய உணவு. "
+                           "இங்கே அளிக்கும் நன்கொடை இந்தப் பள்ளிக்கே சேரும்.",
+           "donate": "இந்தப் பள்ளிக்கு நன்கொடை அளிக்க",
+           "india_donate": "இந்தியாவிலிருந்து அளிக்கிறீர்களா?",
+           "donate_note": "அமெரிக்காவில் IEF-இன் 501(c)(3) நிலையின் கீழ் வரிவிலக்கு பெறத்தக்கது.",
+           "og_locale": "ta_IN"},
 }
 
 SCHOOL_CARD_TEMPLATE = """
@@ -117,64 +190,523 @@ SCHOOL_CARD_TEMPLATE = """
             </div>
             <div class="mt-auto pt-5 flex items-center justify-between gap-4">
               <div class="flex items-center gap-4 text-slate-400">
+                {{#website}}<a href="{{website}}" target="_blank" rel="noopener" aria-label="{{website_label}}" title="{{website_label}}" class="relative z-20 hover:text-teal-300 hover:scale-110 transition"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M3.9 12a5.1 5.1 0 0 1 5.1-5.1h4v-1.9h-4a7 7 0 0 0 0 14h4v-1.9h-4A5.1 5.1 0 0 1 3.9 12zM8 13h8v-2H8v2zm7-8h-4v1.9h4a5.1 5.1 0 0 1 0 10.2h-4V19h4a7 7 0 0 0 0-14z"/></svg></a>{{/website}}
                 {{#social_youtube}}<a href="{{social_youtube}}" target="_blank" rel="noopener" aria-label="YouTube" class="relative z-20 hover:text-red-500 hover:scale-110 transition"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></a>{{/social_youtube}}
                 {{#social_facebook}}<a href="{{social_facebook}}" target="_blank" rel="noopener" aria-label="Facebook" class="relative z-20 hover:text-blue-500 hover:scale-110 transition"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7v-3.5h3.1V9.4c0-3 1.8-4.7 4.6-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9v2.2h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg></a>{{/social_facebook}}
                 {{#social_instagram}}<a href="{{social_instagram}}" target="_blank" rel="noopener" aria-label="Instagram" class="relative z-20 hover:text-pink-500 hover:scale-110 transition"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.3 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.1.4.3 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.1-1 .3-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.3-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.1-.4-.3-1-.4-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.3-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.1 1-.3 2.2-.4 1.3-.1 1.7-.1 4.9-.1zm0 5.6a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zm0 6.9a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4zm5.3-7.1a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></a>{{/social_instagram}}
               </div>
-              {{#ttkp_url}}<span class="shrink-0 inline-flex items-center gap-1 text-sm font-bold text-teal-300 group-hover:text-teal-200 transition">{{visit_label}} <span aria-hidden="true">&#8599;</span></span>{{/ttkp_url}}
+              <span class="shrink-0 inline-flex items-center gap-1 text-sm font-bold text-teal-300 group-hover:text-teal-200 transition">{{visit_label}} <span aria-hidden="true">&#8594;</span></span>
             </div>
           </div>
-          <!-- Whole-card link to the school's own page (stretched; sits under the icon links) -->
-          {{#ttkp_url}}<a href="{{ttkp_url}}" target="_blank" rel="noopener" class="absolute inset-0 z-10" aria-label="{{name}}, {{place}} — {{visit_label}}"></a>{{/ttkp_url}}
+          <!-- Whole-card link to this school's detail page (stretched; sits under the icon links).
+               Unconditional: every school has a detail page, including Perur, which has no
+               ttkp_url and so used to render a card nobody could click. -->
+          <a href="{{page_url}}" class="absolute inset-0 z-10" aria-label="{{name}}, {{place}} - {{visit_label}}"></a>
         </article>"""
 
-def _render_school_card(fields):
-    html = re.sub(r"\{\{#(\w+)\}\}(.*?)\{\{/\1\}\}",
-                  lambda m: m.group(2) if fields.get(m.group(1)) not in (None, "", False) else "",
-                  SCHOOL_CARD_TEMPLATE, flags=re.S)
-    html = re.sub(r"\{\{(\w+)\}\}",
-                  lambda m: "" if fields.get(m.group(1)) is None else str(fields.get(m.group(1))),
-                  html)
-    return html
+# ── Output safety ────────────────────────────────────────────────────
+# schools.json is no longer hand-curated only: from 2026-fall it is fed by a
+# Google Form the 15 school founders fill in themselves (see
+# docs/BLUEPRINT-schools-data-refresh.md). Everything below the JSON is
+# therefore untrusted input. Two independent layers guard the output:
+#   1. tools/sync_schools.py validates at intake and rejects bad values.
+#   2. this module escapes on output and re-validates every URL.
+# Keep both. Input validation and output encoding fail in different ways.
+
+# Hosts each social field is allowed to point at. Anything else is dropped and
+# the icon simply does not render.
+_SOCIAL_HOSTS = {
+    "social_youtube": {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"},
+    "social_facebook": {"facebook.com", "www.facebook.com", "m.facebook.com", "fb.com"},
+    "social_instagram": {"instagram.com", "www.instagram.com"},
+}
+_SOCIAL_HOSTS["donate_url"] = {"donate.stripe.com"}
+# Every field that lands inside an href/src attribute. Fields listed in
+# _SOCIAL_HOSTS are additionally pinned to those hosts; the rest only have to be
+# https (or site-relative). `website` is deliberately host-open: it is the
+# school's own domain, which is different for all 15 and unknown in advance.
+_URL_FIELDS = set(_SOCIAL_HOSTS) | {"ttkp_url", "website", "photo", "hero", "hero_image",
+                                    "map_url", "page_url"}
+
+# Pre-rendered HTML/JSON blocks. These are assembled below with their own
+# context-correct escaping, so the generic HTML-escape must not touch them.
+# Nothing from schools.json may be added here without escaping it at the point
+# it is built.
+_RAW_FIELDS = {"stat_tiles", "gallery_section", "videos_section", "jsonld"}
+
+# Shapes the sync script and schema already enforce. Re-checked here because
+# output encoding and input validation fail in different ways, and both of these
+# land inside a JS expression rather than plain text.
+_GALLERY_FILE = re.compile(r"g[0-9]{2}\.webp\Z")
+_VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}\Z")
+
+
+def _safe_url(value, allowed_hosts=None):
+    """Return value only if it is an https URL (or a site-relative path).
+
+    Blocks javascript:, data:, protocol-relative //evil.com, and anything
+    outside allowed_hosts when one is given. Returns None to mean "drop it",
+    which the template's conditional blocks already handle.
+    """
+    if not value:
+        return None
+    v = str(value).strip()
+    if v.startswith("/") and not v.startswith("//"):
+        return v  # site-relative asset, e.g. /assets/schools/singanur.webp
+    parts = urllib.parse.urlsplit(v)
+    if parts.scheme != "https" or not parts.netloc:
+        return None
+    host = parts.netloc.lower().rsplit("@", 1)[-1].split(":")[0]
+    if allowed_hosts is not None and host not in allowed_hosts:
+        return None
+    return v
+
+
+def _sanitize_fields(fields):
+    """Validate URLs, then HTML-escape every value before substitution."""
+    clean = {}
+    for key, value in fields.items():
+        if value is None or value is False:
+            clean[key] = None
+            continue
+        if key in _RAW_FIELDS:
+            clean[key] = value          # already escaped where it was built
+            continue
+        if key in _URL_FIELDS:
+            value = _safe_url(value, _SOCIAL_HOSTS.get(key))
+            if value is None:
+                clean[key] = None
+                continue
+        clean[key] = _html_escape(str(value), quote=True)
+    return clean
+
+
+_BLOCK_RE = re.compile(r"\{\{#(\w+)\}\}(.*?)\{\{/\1\}\}", re.S)
+_VAR_RE = re.compile(r"\{\{(\w+)\}\}")
+
+
+def _render_template(template, fields):
+    """Substitute {{field}} and {{#field}}...{{/field}} into a template.
+
+    The conditional pass runs to a fixed point so blocks can nest: one re.sub
+    only rewrites the outermost pair, leaving any inner tags to be handled on
+    the following iteration. Bounded, like the SSI loop above.
+    """
+    fields = _sanitize_fields(fields)
+    html = template
+    for _ in range(10):
+        rendered = _BLOCK_RE.sub(
+            lambda m: m.group(2) if fields.get(m.group(1)) not in (None, "", False) else "", html)
+        if rendered == html:
+            break
+        html = rendered
+    return _VAR_RE.sub(
+        lambda m: "" if fields.get(m.group(1)) is None else str(fields.get(m.group(1))), html)
+
+
+def _js_attr(value):
+    """Serialise a Python object for use inside an Alpine x-data="" attribute.
+
+    json.dumps handles the JS-string layer (quotes, backslashes, control
+    characters); the HTML-escape handles the attribute layer. The browser
+    reverses the second before Alpine ever sees the first.
+    """
+    return _html_escape(json.dumps(value, ensure_ascii=False), quote=True)
+
+
+def _json_ld(payload):
+    """Serialise JSON-LD for a <script> block, where HTML-escaping is wrong.
+
+    Escaping '<' as \\u003c is what stops a value containing '</script>' from
+    closing the block early. It is invisible to any JSON parser.
+    """
+    return json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
+
+def _asset_exists(url):
+    """True if a /assets/... URL resolves to a file in html/assets/."""
+    prefix = "/assets/"
+    if not url or not url.startswith(prefix):
+        return False
+    return os.path.exists(os.path.join(assets_src, *url[len(prefix):].split("/")))
+
+
+def _hero_image(s):
+    """The detail-page cover: `hero` if the founder sent one, else the card photo.
+
+    Kept separate from `photo` so the Schools listing stays visually consistent
+    (all 15 cards show the school's entrance board) while a school that has sent
+    real photos gets one of them as its cover.
+    """
+    hero = s.get("hero")
+    if _asset_exists(hero):
+        return hero
+    return s.get("photo") if _asset_exists(s.get("photo")) else None
+
+
+def _school_photos(s, lang):
+    """Cover photo first, then any gallery[] entry that is well-named AND on disk.
+
+    A record can name a photo the founder has not actually uploaded yet, so
+    existence on disk is what decides. That keeps a half-synced record from
+    rendering broken images.
+    """
+    slug = s["slug"]
+    photos = []
+    cover = _hero_image(s)
+    if cover:
+        photos.append({"url": cover, "caption": None})
+    for item in (s.get("gallery") or []):
+        name = str(item.get("file") or "")
+        if not _GALLERY_FILE.match(name):
+            print(f"  ⚠️  {slug}: gallery filename rejected: {name!r}")
+            continue
+        if not os.path.exists(os.path.join(assets_src, "schools", slug, name)):
+            print(f"  ⚠️  {slug}: gallery file listed but missing on disk: {name}")
+            continue
+        photos.append({"url": f"/assets/schools/{slug}/{name}",
+                       "caption": item.get("caption_" + lang) or None})
+    return photos
+
+
+def _school_videos(s, lang):
+    """YouTube IDs from videos[], re-checked against the 11-char ID shape."""
+    videos = []
+    for item in (s.get("videos") or []):
+        vid = str(item.get("id") or "")
+        if not _VIDEO_ID.match(vid):
+            print(f"  ⚠️  {s['slug']}: video id rejected: {vid!r}")
+            continue
+        videos.append({"id": vid, "title": item.get("title_" + lang) or None})
+    return videos
+
+
+def _stat_tiles(s, lab):
+    """The home page impact row, personalised: boys / girls / teachers / support / years.
+
+    Any stat the school has not reported is dropped rather than shown as 0, so
+    a partially-filled record still produces a clean row.
+    """
+    year = s.get("year_started")
+    tiles = [
+        (s.get("students", {}).get("boys"), lab["boys"]),
+        (s.get("students", {}).get("girls"), lab["girls"]),
+        (s.get("staff", {}).get("teachers"), lab["teachers"]),
+        (s.get("staff", {}).get("support"), lab["support"]),
+        (datetime.date.today().year - year if year else None, lab["years"]),
+    ]
+    tiles = [(v, l) for v, l in tiles if v is not None]
+    out = []
+    for i, (value, label) in enumerate(tiles):
+        # Mobile grid is 2-up; a trailing odd tile spans both columns, exactly
+        # as the "Years of Impact" tile does on the home page.
+        span = " col-span-2 md:col-span-1" if (len(tiles) % 2 and i == len(tiles) - 1) else ""
+        delay = f' style="animation-delay:{i * 0.1:.1f}s"' if i else ""
+        out.append(
+            f'\n            <div class="stat-item{span}"{delay}>'
+            f'\n                <p class="text-3xl md:text-4xl font-black text-blue-400">{value}</p>'
+            f'\n                <p class="text-xs md:text-sm text-slate-400 font-medium mt-1 uppercase tracking-wider">'
+            f'{_html_escape(label, quote=True)}</p>'
+            f'\n            </div>')
+    return "".join(out), len(tiles)
+
+
+_SECTION_HEADING = """
+        <div class="flex items-center gap-3 mb-4">
+            <svg class="w-6 h-6 text-blue-400 flex-none" {icon_attrs}>{icon_path}</svg>
+            <h2 class="text-2xl font-bold text-white tracking-wide">{heading}</h2>
+        </div>"""
+
+_PHOTO_ICON = ('fill="none" stroke="currentColor" viewBox="0 0 24 24"',
+               '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" '
+               'd="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14'
+               'm-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>')
+_VIDEO_ICON = ('fill="currentColor" viewBox="0 0 20 20"',
+               '<path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 '
+               '001.555.832l3-2a1 1 0 000-1.664l-3-2z"/>')
+
+
+def _heading(icon, text):
+    return _SECTION_HEADING.format(icon_attrs=icon[0], icon_path=icon[1],
+                                   heading=_html_escape(text, quote=True))
+
+
+def _gallery_section(photos, alt, lab):
+    """Photos block. One photo renders as a plain figure; two or more get the
+    main-view + thumbnail-reel treatment from /gallery.html."""
+    if not photos:
+        return ""
+    head = _heading(_PHOTO_ICON, lab["photos"])
+    alt = _html_escape(alt, quote=True)
+    if len(photos) == 1:
+        caption = photos[0]["caption"]
+        cap_html = (f'\n            <figcaption class="bg-slate-900 text-slate-300 text-xs px-4 py-3">'
+                    f'{_html_escape(caption, quote=True)}</figcaption>') if caption else ""
+        return f"""
+<!-- PHOTOS -->
+<section id="photos" class="pb-4 px-6 bg-slate-950">
+    <div class="max-w-5xl mx-auto">{head}
+        <figure class="rounded-2xl overflow-hidden bg-black shadow-xl border border-white/10">
+            <img src="{photos[0]['url']}" alt="{alt}" class="w-full max-h-[460px] object-cover">{cap_html}
+        </figure>
+    </div>
+</section>
+"""
+    return f"""
+<!-- PHOTOS -->
+<section id="photos" class="pb-4 px-6 bg-slate-950">
+    <div class="max-w-5xl mx-auto" x-data="{{ items: {_js_attr(photos)}, idx: 0 }}">{head}
+        <div class="flex flex-col md:flex-row gap-4 md:h-[440px]">
+            <div class="relative w-full aspect-video md:aspect-auto md:flex-1 md:min-w-0 rounded-2xl overflow-hidden bg-black shadow-xl border border-white/10">
+                <img :src="items[idx].url" alt="{alt}" class="w-full h-full object-cover transition-all duration-500">
+                <p x-show="items[idx].caption" x-cloak x-text="items[idx].caption"
+                   class="absolute inset-x-0 bottom-0 bg-slate-950/85 text-slate-200 text-xs px-4 py-3"></p>
+            </div>
+            <div class="gallery-reel w-full md:w-[150px] flex-none flex flex-row md:flex-col overflow-x-auto overflow-y-hidden md:overflow-x-hidden md:overflow-y-auto gap-2 pb-1 md:pb-0 md:pr-1 snap-x md:snap-y snap-mandatory">
+                <template x-for="(item, i) in items" :key="item.url">
+                    <button type="button" @click="idx = i"
+                            class="flex-none w-32 md:w-full aspect-video rounded-xl overflow-hidden border-2 transition-all snap-start focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            :class="idx === i ? 'border-blue-500 scale-95' : 'border-transparent opacity-60 hover:opacity-100'">
+                        <img :src="item.url" alt="{alt}" class="w-full h-full object-cover" loading="lazy">
+                    </button>
+                </template>
+            </div>
+        </div>
+    </div>
+</section>
+"""
+
+
+def _videos_section(videos, lab):
+    """Video block using a facade: a YouTube poster image stands in until the
+    visitor clicks, so no YouTube player script loads with the page."""
+    if not videos:
+        return ""
+    head = _heading(_VIDEO_ICON, lab["videos"])
+    play = _html_escape(lab["play"], quote=True)
+    embed = ("'https://www.youtube-nocookie.com/embed/' + items[idx].id + "
+             "'?rel=0&amp;modestbranding=1&amp;autoplay=1'")
+    poster = "'https://img.youtube.com/vi/' + items[idx].id + '/hqdefault.jpg'"
+    reel_poster = "'https://img.youtube.com/vi/' + item.id + '/mqdefault.jpg'"
+    return f"""
+<!-- VIDEOS -->
+<section id="videos" class="py-10 px-6 bg-slate-950">
+    <div class="max-w-5xl mx-auto" x-data="{{ items: {_js_attr(videos)}, idx: 0, playing: false }}">{head}
+        <div class="flex flex-col md:flex-row gap-4 md:h-[440px]">
+            <div class="relative w-full aspect-video md:aspect-auto md:flex-1 md:min-w-0 rounded-2xl overflow-hidden bg-black shadow-xl border border-white/10">
+                <template x-if="playing">
+                    <iframe class="absolute inset-0 w-full h-full" :src="{embed}" :title="items[idx].title || '{play}'"
+                            frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen></iframe>
+                </template>
+                <button type="button" x-show="!playing" @click="playing = true"
+                        class="group absolute inset-0 w-full h-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <img :src="{poster}" alt="" class="w-full h-full object-cover">
+                    <span class="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/15 transition">
+                        <svg class="w-16 h-16 text-white drop-shadow-lg" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/>
+                        </svg>
+                    </span>
+                    <span class="sr-only">{play}</span>
+                </button>
+                <p x-show="!playing && items[idx].title" x-cloak x-text="items[idx].title"
+                   class="pointer-events-none absolute inset-x-0 bottom-0 bg-slate-950/85 text-slate-200 text-xs px-4 py-3"></p>
+            </div>
+            <div class="gallery-reel w-full md:w-[150px] flex-none flex flex-row md:flex-col overflow-x-auto overflow-y-hidden md:overflow-x-hidden md:overflow-y-auto gap-2 pb-1 md:pb-0 md:pr-1 snap-x md:snap-y snap-mandatory">
+                <template x-for="(item, i) in items" :key="item.id">
+                    <button type="button" @click="idx = i; playing = true"
+                            class="relative flex-none w-32 md:w-full aspect-video rounded-xl overflow-hidden border-2 transition-all snap-start focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            :class="idx === i ? 'border-blue-500 scale-95' : 'border-transparent opacity-60 hover:opacity-100'">
+                        <img :src="{reel_poster}" alt="" class="w-full h-full object-cover" loading="lazy">
+                        <span class="absolute inset-0 flex items-center justify-center bg-black/20">
+                            <svg class="w-7 h-7 text-white drop-shadow" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/>
+                            </svg>
+                        </span>
+                        <span class="sr-only">{play}</span>
+                    </button>
+                </template>
+            </div>
+        </div>
+    </div>
+</section>
+"""
+
+
+def _page_description(s, lang):
+    """Meta/OG description, assembled clause by clause so a record missing its
+    year or its counts still reads as a sentence."""
+    name = s.get("name_" + lang) or ""
+    place = s.get("place_" + lang) or ""
+    year = s.get("year_started")
+    students = s.get("students", {}).get("total")
+    teachers = s.get("staff", {}).get("teachers")
+    if lang == "en":
+        parts = [f"{name} is a Thaithamizh mother-tongue school" + (f" in {place}." if place else ".")]
+        if year:
+            parts.append(f"Started in {year}.")
+        if students and teachers:
+            parts.append(f"Today {teachers} teachers educate {students} children there.")
+        elif students:
+            parts.append(f"It educates {students} children.")
+        parts.append("Supported by the International Educational Foundation.")
+    else:
+        parts = [(f"{place}-இல் உள்ள {name}" if place else name) + ", ஒரு தாய்த்தமிழ்ப் பள்ளி."]
+        if year:
+            parts.append(f"{year} ஆம் ஆண்டு தொடங்கப்பட்டது.")
+        if students and teachers:
+            parts.append(f"இன்று {teachers} ஆசிரியர்கள் {students} குழந்தைகளுக்குக் கல்வி வழங்குகின்றனர்.")
+        elif students:
+            parts.append(f"{students} குழந்தைகள் இங்கே கற்கின்றனர்.")
+        parts.append("சர்வதேசக் கல்வி அறக்கட்டளையின் ஆதரவுடன் இயங்குகிறது.")
+    return " ".join(parts)
+
+
+def _school_jsonld(s, lang, canonical, og_image):
+    """schema.org/School. 15 schools currently share one page's worth of search
+    surface; this is the per-school replacement."""
+    payload = {
+        "@context": "https://schema.org",
+        "@type": "School",
+        "name": s.get("name_" + lang),
+        "url": canonical,
+        "description": _page_description(s, lang),
+        "inLanguage": lang,
+    }
+    if og_image:
+        payload["image"] = og_image
+    address = s.get("address_" + lang)
+    if address:
+        payload["address"] = {"@type": "PostalAddress", "streetAddress": address,
+                              "addressRegion": "Tamil Nadu", "addressCountry": "IN"}
+    if s.get("phone"):
+        payload["telephone"] = s["phone"]
+    if s.get("email"):
+        payload["email"] = s["email"]
+    if s.get("year_started"):
+        payload["foundingDate"] = str(s["year_started"])
+    # sameAs must clear the same per-field host allowlist the visible links do.
+    # Validating it as a generic URL let an off-allowlist "youtube" link through
+    # into the structured data while the icon itself was correctly dropped.
+    social = s.get("social") or {}
+    same_as = []
+    for field, value in (("social_youtube", social.get("youtube")),
+                         ("social_facebook", social.get("facebook")),
+                         ("social_instagram", social.get("instagram")),
+                         ("website", s.get("website")),
+                         ("ttkp_url", s.get("ttkp_url"))):
+        url = _safe_url(value, _SOCIAL_HOSTS.get(field))
+        if url and url.startswith("https://"):
+            same_as.append(url)
+    if same_as:
+        payload["sameAs"] = same_as
+    payload["parentOrganization"] = {
+        "@type": "NGO",
+        "name": "International Educational Foundation",
+        "url": SITE_ORIGIN,
+    }
+    return _json_ld(payload)
+
+
+def _school_fields(s, lang, lab):
+    """Fields common to the card and the detail page, so the two can never
+    disagree about a school's name, numbers, or links."""
+    # English postal address geocodes most reliably; use it for the Maps query in both languages.
+    addr_for_map = s.get("address_en") or s.get("address_ta")
+    map_url = ("https://www.google.com/maps/search/?api=1&query=" +
+               urllib.parse.quote(addr_for_map)) if addr_for_map else None
+    return {
+        "lang": lang,
+        "slug": s["slug"],
+        "name": s.get("name_" + lang),
+        "place": s.get("place_" + lang),
+        "address": s.get("address_" + lang),
+        "map_url": map_url,
+        "page_url": f"/{lang}/schools/{s['slug']}.html",
+        "year_started": s.get("year_started"),
+        "students_total": s.get("students", {}).get("total"),
+        # Cards show teachers + support staff. part_time is collected on the intake
+        # form but deliberately NOT rendered: Saran will decide whether to surface
+        # part-time teachers once the first round of responses shows how many
+        # schools actually have them (2026-08-13).
+        "teachers_total": s.get("staff", {}).get("teachers"),
+        "support_total": s.get("staff", {}).get("support"),
+        "phone": s.get("phone"),
+        "email": s.get("email"),
+        "chairman": s.get("chairman_" + lang),
+        "founder": s.get("founder_" + lang),
+        "photo": s.get("photo"),
+        "has_photo": "1" if _asset_exists(s.get("photo")) else None,
+        "social_youtube": s.get("social", {}).get("youtube"),
+        "social_facebook": s.get("social", {}).get("facebook"),
+        "social_instagram": s.get("social", {}).get("instagram"),
+        "website": s.get("website"),
+        "ttkp_url": s.get("ttkp_url"),
+        "est_label": lab["est"], "students_label": lab["students"],
+        "teachers_label": lab["teachers"], "support_label": lab["support"],
+        "chairman_label": lab["chairman"], "founder_label": lab["founder"],
+        "phone_label": lab["phone"], "email_label": lab["email"],
+        "visit_label": lab["visit"], "map_label": lab["map"],
+        "website_label": lab["website"],
+    }
+
 
 def render_school_cards(lang):
-    with open(schools_data_path, encoding="utf-8") as f:
-        data = json.load(f)
+    data = _load_schools()
     lab = SCHOOL_LABELS[lang]
-    cards = []
-    for s in data["schools"]:
-        photo_exists = os.path.exists(os.path.join(assets_src, "schools", s["slug"] + ".webp"))
-        # English postal address geocodes most reliably; use it for the Maps query in both languages.
-        addr_for_map = s.get("address_en") or s.get("address_ta")
-        map_url = ("https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(addr_for_map)) if addr_for_map else None
-        cards.append(_render_school_card({
-            "name": s.get("name_" + lang),
-            "place": s.get("place_" + lang),
-            "address": s.get("address_" + lang),
-            "map_url": map_url,
-            "map_label": lab["map"],
-            "year_started": s.get("year_started"),
-            "students_total": s.get("students", {}).get("total"),
-            # Teachers and support staff shown separately; part_time is deliberately excluded.
-            "teachers_total": s.get("staff", {}).get("teachers"),
-            "support_total": s.get("staff", {}).get("support"),
-            "phone": s.get("phone"),
-            "email": s.get("email"),
-            "chairman": s.get("chairman_" + lang),
-            "founder": s.get("founder_" + lang),
-            "photo": s.get("photo"),
-            "has_photo": "1" if photo_exists else None,
-            "social_youtube": s.get("social", {}).get("youtube"),
-            "social_facebook": s.get("social", {}).get("facebook"),
-            "social_instagram": s.get("social", {}).get("instagram"),
-            "ttkp_url": s.get("ttkp_url"),
-            "est_label": lab["est"], "students_label": lab["students"],
-            "teachers_label": lab["teachers"], "support_label": lab["support"],
-            "chairman_label": lab["chairman"], "founder_label": lab["founder"],
-            "phone_label": lab["phone"], "email_label": lab["email"], "visit_label": lab["visit"],
-        }))
+    cards = [_render_template(SCHOOL_CARD_TEMPLATE, _school_fields(s, lang, lab))
+             for s in data["schools"]]
     print(f"  -> Generated {len(cards)} school cards ({lang})")
     return "\n".join(cards)
+
+
+def render_school_page(s, lang, data):
+    """One school, one language. Returns HTML with SSI includes still unresolved."""
+    lab = SCHOOL_LABELS[lang]
+    slug = s["slug"]
+    fields = _school_fields(s, lang, lab)
+
+    canonical = f"{SITE_ORIGIN}/{lang}/schools/{slug}.html"
+    cover = _hero_image(s)
+    og_image = f"{SITE_ORIGIN}{cover}" if cover else f"{SITE_ORIGIN}/assets/logo.webp"
+    name, place = fields["name"] or "", fields["place"] or ""
+    alt = f"{name} - {place}" if place else name
+
+    tiles, tile_count = _stat_tiles(s, lab)
+    stripe = data["_meta"]["shared_stripe_link"]
+    donate_ref = (s.get("donate") or {}).get("ref")
+    donate_url = f"{stripe}?client_reference_id={urllib.parse.quote(donate_ref)}" if donate_ref else stripe
+
+    fields.update({
+        "page_title": f"{name} - {place} | IEF" if place else f"{name} | IEF",
+        "page_description": _page_description(s, lang),
+        "canonical_url": canonical,
+        "alt_en_url": f"{SITE_ORIGIN}/en/schools/{slug}.html",
+        "alt_ta_url": f"{SITE_ORIGIN}/ta/schools/{slug}.html",
+        "og_locale": lab["og_locale"],
+        "og_image": og_image,
+        "hero_image": cover,
+        "has_hero": "1" if cover else None,
+        "jsonld": _school_jsonld(s, lang, canonical, og_image if cover else None),
+        "stat_tiles": tiles,
+        "stats_cols": tile_count or 5,
+        "has_stats": "1" if tiles else None,
+        "students_total_label": lab["students_total"],
+        "about_label": lab["about"], "contact_label": lab["contact"],
+        "address_label": lab["address"], "follow_label": lab["follow"],
+        "ttkp_label": lab["ttkp"], "all_schools_label": lab["all_schools"],
+        "has_links": "1" if any(fields.get(k) for k in
+                                ("website", "social_youtube", "social_facebook", "social_instagram")) else None,
+        "gallery_section": _gallery_section(_school_photos(s, lang), alt, lab),
+        "videos_section": _videos_section(_school_videos(s, lang), lab),
+        "donate_url": donate_url,
+        "donate_label": lab["donate"], "india_donate_label": lab["india_donate"],
+        "donate_note": lab["donate_note"],
+        "support_heading": lab["support_heading"], "support_body": lab["support_body"],
+    })
+    with open(school_page_path, encoding="utf-8") as f:
+        template = f.read()
+    return _render_template(template, fields)
+
 
 school_marker = re.compile(r"<!--#\s*school-cards\s+lang=[\"'](\w+)[\"']\s*-->")
 
@@ -183,53 +715,64 @@ print(f"📄 Code Directory:   {source_dir}")
 print(f"🖼️ Media Directory:  {assets_src}")
 print(f"📦 Output Target:     {build_dir}\n")
 
-# 1. Compile English Page from its subfolder path
-print("Compiling en/index.html...")
-en_html = process_file(os.path.join(source_dir, "en", "index.html"))
-with open(os.path.join(build_dir, "en", "index.html"), "w", encoding="utf-8") as f:
-    f.write(en_html)
+# Every authored page, compiled for both languages. This used to be four
+# copy-pasted blocks plus two list-driven ones; the per-school detail pages take
+# the page count from 10 to 40, so the list is now the only way pages are added.
+# Add a page here and it is built in en/ and ta/ together — bilingual parity by
+# construction rather than by remembering.
+LANGS = ("en", "ta")
+PAGES = ["index.html", "gallery.html", "schools.html", "privacy.html", "terms.html"]
 
-# 2. Compile Tamil Page from its subfolder path
-print("\nCompiling ta/index.html...")
-ta_html = process_file(os.path.join(source_dir, "ta", "index.html"))
-with open(os.path.join(build_dir, "ta", "index.html"), "w", encoding="utf-8") as f:
-    f.write(ta_html)
+# Relative paths (no language prefix) that will go into sitemap.xml. Each one
+# exists in both languages and the two are declared as hreflang alternates.
+sitemap_paths = list(PAGES)
 
-# 3. Compile English Gallery page
-print("\nCompiling en/gallery.html...")
-en_gallery_html = process_file(os.path.join(source_dir, "en", "gallery.html"))
-with open(os.path.join(build_dir, "en", "gallery.html"), "w", encoding="utf-8") as f:
-    f.write(en_gallery_html)
+for lang_dir in LANGS:
+    for page in PAGES:
+        print(f"\nCompiling {lang_dir}/{page}...")
+        compiled = process_file(os.path.join(source_dir, lang_dir, page))
+        # Schools page only: swap the marker for the generated card list.
+        compiled = school_marker.sub(lambda m: render_school_cards(m.group(1)), compiled)
+        with open(os.path.join(build_dir, lang_dir, page), "w", encoding="utf-8") as f:
+            f.write(compiled)
 
-# 4. Compile Tamil Gallery page
-print("\nCompiling ta/gallery.html...")
-ta_gallery_html = process_file(os.path.join(source_dir, "ta", "gallery.html"))
-with open(os.path.join(build_dir, "ta", "gallery.html"), "w", encoding="utf-8") as f:
-    f.write(ta_gallery_html)
+# Per-school detail pages: /en/schools/<slug>.html + the /ta/ mirror, generated
+# from schools.json exactly like the cards are. Fields are substituted before
+# SSI resolution so one template can pull the right nav and footer.
+print("\nCompiling per-school detail pages...")
+_schools = _load_schools()["schools"]
+for lang_dir in LANGS:
+    out_dir = os.path.join(build_dir, lang_dir, "schools")
+    os.makedirs(out_dir, exist_ok=True)
+    for school in _schools:
+        page_html = process_content(render_school_page(school, lang_dir, _load_schools()))
+        with open(os.path.join(out_dir, school["slug"] + ".html"), "w", encoding="utf-8") as f:
+            f.write(page_html)
+    print(f"  -> Generated {len(_schools)} school pages ({lang_dir})")
+sitemap_paths += [f"schools/{s['slug']}.html" for s in _schools]
 
-# 4b. Compile legal pages (Privacy Policy + Terms of Service) for both languages.
-#     Same English legal text in en/ and ta/; the ta/ versions carry Tamil chrome.
-legal_pages = [
-    ("en", "privacy.html"),
-    ("en", "terms.html"),
-    ("ta", "privacy.html"),
-    ("ta", "terms.html"),
-]
-for lang_dir, page in legal_pages:
-    print(f"\nCompiling {lang_dir}/{page}...")
-    compiled = process_file(os.path.join(source_dir, lang_dir, page))
-    with open(os.path.join(build_dir, lang_dir, page), "w", encoding="utf-8") as f:
-        f.write(compiled)
+# sitemap.xml + robots.txt. The whole point of giving each school its own page
+# is search surface, and neither file existed before.
+_sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemap' + 's.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+for path in sitemap_paths:
+    for lang_dir in LANGS:
+        _sitemap.append("  <url>")
+        _sitemap.append(f"    <loc>{SITE_ORIGIN}/{lang_dir}/{path}</loc>")
+        for alt in LANGS:
+            _sitemap.append(f'    <xhtml:link rel="alternate" hreflang="{alt}" '
+                            f'href="{SITE_ORIGIN}/{alt}/{path}"/>')
+        _sitemap.append(f'    <xhtml:link rel="alternate" hreflang="x-default" '
+                        f'href="{SITE_ORIGIN}/en/{path}"/>')
+        _sitemap.append("  </url>")
+_sitemap.append("</urlset>")
+with open(os.path.join(build_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
+    f.write("\n".join(_sitemap) + "\n")
+with open(os.path.join(build_dir, "robots.txt"), "w", encoding="utf-8") as f:
+    f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_ORIGIN}/sitemap.xml\n")
+print(f"\n🔎 Wrote sitemap.xml ({len(sitemap_paths) * len(LANGS)} URLs) and robots.txt")
 
-# 4c. Compile Schools page (both languages). Cards are generated from
-#     html/data/schools.json and injected at the <!--#school-cards--> marker
-#     after SSI includes are resolved.
-for lang_dir in ("en", "ta"):
-    print(f"\nCompiling {lang_dir}/schools.html...")
-    compiled = process_file(os.path.join(source_dir, lang_dir, "schools.html"))
-    compiled = school_marker.sub(lambda m: render_school_cards(m.group(1)), compiled)
-    with open(os.path.join(build_dir, lang_dir, "schools.html"), "w", encoding="utf-8") as f:
-        f.write(compiled)
 
 # 5. Create Root Redirect File
 root_index_content = """<!DOCTYPE html>

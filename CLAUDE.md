@@ -23,9 +23,11 @@ step beyond a small Python compiler. Pages are authored as HTML with SSI-style
 
 ```
 html/
-  en/        index.html, gallery.html      ← English pages (edit these)
-  ta/        index.html, gallery.html      ← Tamil pages   (edit these)
+  en/        index, gallery, schools, privacy, terms   ← English pages (edit these)
+  ta/        index, gallery, schools, privacy, terms   ← Tamil pages   (edit these)
   parts/     nav-en, nav-ta, footer-en, footer-ta, donate-modal   ← shared SSI includes
+             school-page.html              ← per-school detail template (BOTH languages)
+  data/      schools.json + schools.schema.json        ← canonical school records
   index.html                                ← (legacy root; build emits its own redirect)
   assets/    *.webp media (committed to git)
   compile_site.py                           ← the build script
@@ -43,10 +45,16 @@ deploy.sh    docker-compose.yml  nginx.conf  wrangler.toml
 python3 html/compile_site.py
 ```
 
-This **wipes and regenerates `dist/`**: compiles `en/index`, `ta/index`, `en/gallery`,
-`ta/gallery`, resolves `<!--#include virtual="...">` includes (recursively, from
-`html/parts/`), writes a root `/` → `/en/` redirect, and copies `html/assets/` into
-`dist/assets/`. On Windows use `python` if `python3` isn't on PATH.
+This **wipes and regenerates `dist/`** — 40 pages. It compiles every page in the `PAGES`
+list for both languages, generates the school cards and the 30 per-school detail pages
+(`/<lang>/schools/<slug>.html`) from `html/data/schools.json`, resolves
+`<!--#include virtual="...">` includes (recursively, from `html/parts/`), writes a root
+`/` → `/en/` redirect plus `sitemap.xml` and `robots.txt`, and copies `html/assets/`
+into `dist/assets/`. On Windows use `python` if `python3` isn't on PATH.
+
+**Adding a page:** add its filename to `PAGES` in `compile_site.py` and create it in
+*both* `html/en/` and `html/ta/`. The loop builds both languages, so parity is
+structural — but only for pages that are in the list.
 
 Preview locally after building: `cd dist && python -m http.server 8080` → http://localhost:8080/en/
 
@@ -79,6 +87,19 @@ Manual deploy (needs a local `.env` with `CLOUDFLARE_*` creds, gitignored):
   this file is the source of truth (`name = ief-site`, output `./dist`).
 - **Always build before previewing/deploying** — raw `<!--#include-->` directives are not
   rendered by a plain browser; you'll see broken pages if you skip the compile step.
+- **Schools are data, not markup.** Cards and detail pages both come from
+  `html/data/schools.json` via `compile_site.py`. Never hand-edit a card or a
+  `dist/<lang>/schools/*.html` — change the JSON (content) or the template (style).
+  Validate after editing:
+  `python -c "import json,jsonschema;jsonschema.Draft202012Validator(json.load(open('html/data/schools.schema.json',encoding='utf-8'))).validate(json.load(open('html/data/schools.json',encoding='utf-8')))"`
+- **`schools.json` has outside authors** — from 2026-fall it is fed by a Google Form the
+  15 founders fill in themselves. `compile_site.py` HTML-escapes every value on output
+  and host-allowlists every URL. Do not "simplify" that back to raw substitution, and
+  when you add a field that lands in an `href`, add it to `_URL_FIELDS` too.
+- **One template, both languages.** `html/parts/school-page.html` renders `/en/` and
+  `/ta/` alike; language arrives through `SCHOOL_LABELS` and the `{{lang}}` include
+  paths. Adding a label means adding it to **both** dicts — a missing key is a build
+  error, which is the point.
 
 ## Branches
 

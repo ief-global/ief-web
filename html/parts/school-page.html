@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{page_title}}</title>
+    <meta name="description" content="{{page_description}}">
+    <link rel="canonical" href="{{canonical_url}}">
+    <link rel="alternate" hreflang="en" href="{{alt_en_url}}">
+    <link rel="alternate" hreflang="ta" href="{{alt_ta_url}}">
+    <link rel="alternate" hreflang="x-default" href="{{alt_en_url}}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="International Educational Foundation">
+    <meta property="og:locale" content="{{og_locale}}">
+    <meta property="og:title" content="{{page_title}}">
+    <meta property="og:description" content="{{page_description}}">
+    <meta property="og:url" content="{{canonical_url}}">
+    <meta property="og:image" content="{{og_image}}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{page_title}}">
+    <meta name="twitter:description" content="{{page_description}}">
+    <meta name="twitter:image" content="{{og_image}}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="/assets/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+    <style>
+        [x-cloak] { display: none !important; }
+        .hero-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+        body { font-family: 'Noto Sans', 'Noto Sans Tamil', sans-serif !important; }
+
+        /* Stats counter animation - same treatment as the home page impact row */
+        @keyframes countUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .stat-item { animation: countUp 0.6s ease forwards; }
+
+        /* Hero photo sits behind the title; darken enough to keep white text legible. */
+        .school-hero-scrim { background: linear-gradient(to top, rgba(2,6,23,0.92) 0%, rgba(2,6,23,0.72) 45%, rgba(30,58,138,0.55) 100%); }
+
+        /* Gallery reel scrollbar - matches /gallery.html */
+        .gallery-reel::-webkit-scrollbar { width: 4px; height: 4px; }
+        .gallery-reel::-webkit-scrollbar-track { background: rgba(255,255,255,0.08); border-radius: 999px; }
+        .gallery-reel::-webkit-scrollbar-thumb { background: rgba(96,165,250,0.55); border-radius: 999px; }
+        .gallery-reel::-webkit-scrollbar-thumb:hover { background: rgba(96,165,250,0.85); }
+        .gallery-reel { scrollbar-width: thin; scrollbar-color: rgba(96,165,250,0.55) rgba(255,255,255,0.08); }
+    </style>
+    <script type="application/ld+json">{{jsonld}}</script>
+</head>
+
+<body class="bg-slate-950 text-white font-sans" x-data="{ showDonate: false, lang: '{{lang}}' }">
+
+<!--#include virtual="/parts/nav-{{lang}}.html" -->
+
+<!-- HERO -->
+<section class="relative hero-gradient overflow-hidden">
+    {{#has_hero}}<img src="{{hero_image}}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover">{{/has_hero}}
+    <div class="absolute inset-0 school-hero-scrim"></div>
+    <div class="relative max-w-5xl mx-auto px-6 py-16 md:py-24">
+        <a href="/{{lang}}/schools.html" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-200 hover:text-white transition mb-6">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            {{all_schools_label}}
+        </a>
+        {{#year_started}}<p class="mb-4"><span class="text-[11px] font-bold uppercase tracking-widest bg-teal-400 text-slate-950 rounded-full px-3 py-1">{{est_label}} {{year_started}}</span></p>{{/year_started}}
+        <h1 class="text-3xl md:text-5xl font-black text-white leading-tight mb-4 max-w-3xl">{{name}}</h1>
+        <a href="{{map_url}}" target="_blank" rel="noopener" title="{{place}} - {{map_label}}" class="inline-flex items-start gap-1.5 text-base text-blue-200 hover:text-teal-300 hover:underline underline-offset-4 font-semibold transition">
+            <svg class="w-5 h-5 mt-0.5 flex-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
+            <span>{{place}}</span>
+        </a>
+    </div>
+</section>
+
+<!-- IMPACT STATS - the home page row, personalised to this school -->
+{{#has_stats}}<section class="bg-slate-900 py-10 px-6 border-b border-white/5">
+    <div class="max-w-5xl mx-auto">
+        <div class="grid grid-cols-2 md:grid-cols-{{stats_cols}} gap-6 text-center">{{stat_tiles}}</div>
+        {{#students_total}}<p class="text-center text-xs text-slate-500 mt-6">{{students_total_label}}: <span class="font-bold text-slate-300">{{students_total}}</span></p>{{/students_total}}
+    </div>
+</section>{{/has_stats}}
+
+<!-- ABOUT + CONTACT -->
+<section class="py-14 px-6 bg-slate-950">
+    <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
+
+        <div class="rounded-3xl bg-slate-800 ring-1 ring-white/10 shadow-xl p-6 md:p-8">
+            <h2 class="text-lg font-black text-white mb-5">{{about_label}}</h2>
+            <dl class="space-y-4 text-sm">
+                {{#address}}<div><dt class="text-slate-500 text-xs uppercase tracking-widest mb-1">{{address_label}}</dt><dd class="text-slate-300 leading-relaxed">{{address}}</dd></div>{{/address}}
+                {{#founder}}<div><dt class="text-slate-500 text-xs uppercase tracking-widest mb-1">{{founder_label}}</dt><dd class="text-slate-200 font-semibold">{{founder}}</dd></div>{{/founder}}
+                {{#chairman}}<div><dt class="text-slate-500 text-xs uppercase tracking-widest mb-1">{{chairman_label}}</dt><dd class="text-slate-200 font-semibold">{{chairman}}</dd></div>{{/chairman}}
+            </dl>
+        </div>
+
+        <div class="rounded-3xl bg-slate-800 ring-1 ring-white/10 shadow-xl p-6 md:p-8 flex flex-col">
+            <h2 class="text-lg font-black text-white mb-5">{{contact_label}}</h2>
+            <dl class="space-y-4 text-sm">
+                {{#phone}}<div><dt class="text-slate-500 text-xs uppercase tracking-widest mb-1">{{phone_label}}</dt><dd><a href="tel:{{phone}}" class="text-blue-300 hover:text-teal-300 font-semibold transition">{{phone}}</a></dd></div>{{/phone}}
+                {{#email}}<div><dt class="text-slate-500 text-xs uppercase tracking-widest mb-1">{{email_label}}</dt><dd class="break-all"><a href="mailto:{{email}}" class="text-blue-300 hover:text-teal-300 font-semibold transition">{{email}}</a></dd></div>{{/email}}
+            </dl>
+
+            {{#has_links}}<div class="mt-6 pt-6 border-t border-white/10">
+                <p class="text-slate-500 text-xs uppercase tracking-widest mb-3">{{follow_label}}</p>
+                <div class="flex items-center gap-4 text-slate-400 flex-wrap">
+                    {{#website}}<a href="{{website}}" target="_blank" rel="noopener" aria-label="{{website_label}}" title="{{website_label}}" class="hover:text-teal-300 hover:scale-110 transition"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M3.9 12a5.1 5.1 0 0 1 5.1-5.1h4v-1.9h-4a7 7 0 0 0 0 14h4v-1.9h-4A5.1 5.1 0 0 1 3.9 12zM8 13h8v-2H8v2zm7-8h-4v1.9h4a5.1 5.1 0 0 1 0 10.2h-4V19h4a7 7 0 0 0 0-14z"/></svg></a>{{/website}}
+                    {{#social_youtube}}<a href="{{social_youtube}}" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube" class="hover:text-red-500 hover:scale-110 transition"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></a>{{/social_youtube}}
+                    {{#social_facebook}}<a href="{{social_facebook}}" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook" class="hover:text-blue-500 hover:scale-110 transition"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7v-3.5h3.1V9.4c0-3 1.8-4.7 4.6-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9v2.2h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg></a>{{/social_facebook}}
+                    {{#social_instagram}}<a href="{{social_instagram}}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" class="hover:text-pink-500 hover:scale-110 transition"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.3 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.1.4.3 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.1-1 .3-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.3-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.1-.4-.3-1-.4-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.3-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.1 1-.3 2.2-.4 1.3-.1 1.7-.1 4.9-.1zm0 5.6a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zm0 6.9a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4zm5.3-7.1a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg></a>{{/social_instagram}}
+                </div>
+            </div>{{/has_links}}
+
+            {{#ttkp_url}}<a href="{{ttkp_url}}" target="_blank" rel="noopener" class="mt-auto pt-6 inline-flex items-center gap-1.5 text-sm font-bold text-teal-300 hover:text-teal-200 transition">
+                {{ttkp_label}} <span aria-hidden="true">&#8599;</span>
+            </a>{{/ttkp_url}}
+        </div>
+    </div>
+</section>
+
+{{gallery_section}}
+{{videos_section}}
+
+<!-- SUPPORT THIS SCHOOL -->
+<section class="py-14 px-6 bg-slate-950">
+    <div class="max-w-5xl mx-auto rounded-3xl hero-gradient p-8 md:p-10 text-center shadow-xl">
+        <h2 class="text-2xl md:text-3xl font-black text-white mb-3">{{support_heading}}</h2>
+        <p class="text-blue-100 text-sm md:text-base leading-relaxed max-w-2xl mx-auto mb-7">{{support_body}}</p>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+            <a href="{{donate_url}}" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-2 bg-white text-blue-900 px-7 py-3.5 rounded-full font-bold hover:shadow-2xl hover:scale-[1.02] transition">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                {{donate_label}}
+            </a>
+            <a href="/{{lang}}/schools.html#india-donate" class="inline-flex items-center gap-2 text-sm font-bold text-white/90 hover:text-white border border-white/40 hover:border-white/70 px-6 py-3 rounded-full transition">
+                {{india_donate_label}}
+            </a>
+        </div>
+        <p class="text-[11px] text-blue-200/80 mt-5">{{donate_note}}</p>
+    </div>
+</section>
+
+<!-- BACK TO ALL SCHOOLS -->
+<section class="pb-14 px-6 text-center bg-slate-950">
+    <a href="/{{lang}}/schools.html" class="inline-flex items-center gap-2 text-sm font-bold text-blue-400 hover:text-blue-300 transition border border-blue-400/40 hover:border-blue-300/60 px-5 py-2.5 rounded-full">
+        <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        {{all_schools_label}}
+    </a>
+</section>
+
+<!--#include virtual="/parts/donate-modal.html" -->
+<!--#include virtual="/parts/footer-{{lang}}.html" -->
+
+</body>
+</html>

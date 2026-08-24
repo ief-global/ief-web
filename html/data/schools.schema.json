@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ief-global.org/schema/schools-v2.json",
+  "title": "IEF schools data (v2)",
+  "description": "Canonical data behind /en/schools and /ta/schools. From 2026-fall, students/staff/social/website/videos/gallery are fed by the founder intake form via tools/sync_schools.py. Everything in _meta.frozen_fields is hand-maintained and must never be written by the sync. See docs/BLUEPRINT-schools-data-refresh.md.",
+  "type": "object",
+  "required": [
+    "_meta",
+    "schools"
+  ],
+  "properties": {
+    "_meta": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "shared_stripe_link",
+        "frozen_fields"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "shared_stripe_link": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "frozen_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "intake": {
+          "type": "object"
+        }
+      }
+    },
+    "schools": {
+      "type": "array",
+      "minItems": 15,
+      "items": {
+        "$ref": "#/$defs/school"
+      }
+    }
+  },
+  "$defs": {
+    "nullableUrl": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https://",
+      "description": "https only. Host allowlist is enforced at intake and again on output in compile_site.py."
+    },
+    "count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "school": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "name_ta",
+        "name_en",
+        "place_ta",
+        "place_en",
+        "donate",
+        "photo"
+      ],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name_ta": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "place_ta": {
+          "type": "string"
+        },
+        "place_en": {
+          "type": "string"
+        },
+        "address_ta": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "address_en": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "year_started": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "founder_ta": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "founder_en": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chairman_ta": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chairman_en": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "students": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "boys": {
+              "$ref": "#/$defs/count"
+            },
+            "girls": {
+              "$ref": "#/$defs/count"
+            },
+            "total": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "staff": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "teachers": {
+              "$ref": "#/$defs/count"
+            },
+            "part_time": {
+              "$ref": "#/$defs/count"
+            },
+            "support": {
+              "$ref": "#/$defs/count"
+            },
+            "total": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "social": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "youtube": {
+              "$ref": "#/$defs/nullableUrl"
+            },
+            "facebook": {
+              "$ref": "#/$defs/nullableUrl"
+            },
+            "instagram": {
+              "$ref": "#/$defs/nullableUrl"
+            }
+          }
+        },
+        "website": {
+          "$ref": "#/$defs/nullableUrl"
+        },
+        "videos": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{11}$"
+              },
+              "title_ta": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title_en": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "gallery": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file"
+            ],
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^g[0-9]{2}\\.webp$"
+              },
+              "caption_ta": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "caption_en": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "donate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref"
+          ],
+          "properties": {
+            "ref": {
+              "type": "string",
+              "pattern": "^school-[a-z0-9-]+$"
+            }
+          }
+        },
+        "photo": {
+          "type": "string",
+          "pattern": "^/assets/schools/"
+        },
+        "hero": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/assets/schools/",
+          "description": "Detail-page cover photo. Distinct from `photo`, which is the Schools-listing card thumbnail. Null means fall back to `photo`."
+        },
+        "ttkp_url": {
+          "$ref": "#/$defs/nullableUrl"
+        },
+        "updated": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "data": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "photos": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "term": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
