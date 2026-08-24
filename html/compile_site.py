@@ -115,6 +115,28 @@ def _load_schools():
     return _schools_cache
 
 
+def _public_url(lang, path):
+    """The absolute URL Cloudflare Pages actually serves for a built page.
+
+    Pages 308-redirects `/en/gallery.html` to `/en/gallery`, and
+    `/en/index.html` to `/en/`. Pointing a canonical tag, an hreflang
+    alternate, or a sitemap entry at the `.html` form makes every one of them
+    a redirect — Search Console reports "Page with redirect" and the canonical
+    disagrees with the URL that actually gets indexed. That is precisely the
+    signal the per-school pages exist to clean up, so metadata uses the served
+    form.
+
+    Internal <a href> links deliberately keep `.html`: they cost one redirect
+    on Pages but they are what makes `cd dist && python -m http.server` work,
+    and that local preview is the documented review step before every deploy.
+    """
+    if path == "index.html":
+        return f"{SITE_ORIGIN}/{lang}/"
+    if path.endswith(".html"):
+        path = path[:-len(".html")]
+    return f"{SITE_ORIGIN}/{lang}/{path}"
+
+
 SCHOOL_LABELS = {
     "en": {"est": "Est.", "students": "Students", "teachers": "Teachers", "support": "Support staff",
            "chairman": "Correspondent", "founder": "Founder", "phone": "Phone", "email": "Email",
@@ -665,7 +687,7 @@ def render_school_page(s, lang, data):
     slug = s["slug"]
     fields = _school_fields(s, lang, lab)
 
-    canonical = f"{SITE_ORIGIN}/{lang}/schools/{slug}.html"
+    canonical = _public_url(lang, f"schools/{slug}.html")
     cover = _hero_image(s)
     og_image = f"{SITE_ORIGIN}{cover}" if cover else f"{SITE_ORIGIN}/assets/logo.webp"
     name, place = fields["name"] or "", fields["place"] or ""
@@ -680,8 +702,8 @@ def render_school_page(s, lang, data):
         "page_title": f"{name} - {place} | IEF" if place else f"{name} | IEF",
         "page_description": _page_description(s, lang),
         "canonical_url": canonical,
-        "alt_en_url": f"{SITE_ORIGIN}/en/schools/{slug}.html",
-        "alt_ta_url": f"{SITE_ORIGIN}/ta/schools/{slug}.html",
+        "alt_en_url": _public_url("en", f"schools/{slug}.html"),
+        "alt_ta_url": _public_url("ta", f"schools/{slug}.html"),
         "og_locale": lab["og_locale"],
         "og_image": og_image,
         "hero_image": cover,
@@ -759,12 +781,12 @@ _sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
 for path in sitemap_paths:
     for lang_dir in LANGS:
         _sitemap.append("  <url>")
-        _sitemap.append(f"    <loc>{SITE_ORIGIN}/{lang_dir}/{path}</loc>")
+        _sitemap.append(f"    <loc>{_public_url(lang_dir, path)}</loc>")
         for alt in LANGS:
             _sitemap.append(f'    <xhtml:link rel="alternate" hreflang="{alt}" '
-                            f'href="{SITE_ORIGIN}/{alt}/{path}"/>')
+                            f'href="{_public_url(alt, path)}"/>')
         _sitemap.append(f'    <xhtml:link rel="alternate" hreflang="x-default" '
-                        f'href="{SITE_ORIGIN}/en/{path}"/>')
+                        f'href="{_public_url("en", path)}"/>')
         _sitemap.append("  </url>")
 _sitemap.append("</urlset>")
 with open(os.path.join(build_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
