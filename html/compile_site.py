@@ -138,12 +138,16 @@ def _public_url(lang, path):
 
 
 SCHOOL_LABELS = {
-    "en": {"est": "Est.", "students": "Students", "teachers": "Teachers", "support": "Support staff",
-           "chairman": "Correspondent", "founder": "Founder", "phone": "Phone", "email": "Email",
+    "en": {"est": "Est.", "chairman": "Correspondent", "founder": "Founder", "phone": "Phone", "email": "Email",
            "map": "Map", "visit": "School page",
+           # Counted labels are (singular, plural) and chosen by the value, so a
+           # school with one support staff member does not read "1 Support staff
+           # members". Tamil needs this more than English does.
+           "counts": {"students": ("Student", "Students"),
+                      "teachers": ("Teacher", "Teachers"),
+                      "support": ("Support staff", "Support staff"),
+                      "years": ("Year of service", "Years of service")},
            # detail page
-           "boys": "Boys", "girls": "Girls", "years": "Years of service",
-           "students_total": "Total students",
            "about": "About the school", "contact": "Contact", "address": "Address",
            "follow": "Find them online", "website": "School website",
            "ttkp": "Thaithamizh Kalvippani page",
@@ -169,12 +173,13 @@ SCHOOL_LABELS = {
            "ttkp_panel_link": "Bank details for Thaithamizh Kalvippani",
            "usd_note": "Card or bank transfer via Stripe. Tagged to this school.",
            "og_locale": "en_US"},
-    "ta": {"est": "தொடக்கம்", "students": "மாணவர்கள்", "teachers": "ஆசிரியர்கள்", "support": "பணியாளர்கள்",
-           "chairman": "பொறுப்பாளர்", "founder": "நிறுவனர்", "phone": "அலைபேசி", "email": "மின்னஞ்சல்",
+    "ta": {"est": "தொடக்கம்", "chairman": "பொறுப்பாளர்", "founder": "நிறுவனர்", "phone": "அலைபேசி", "email": "மின்னஞ்சல்",
            "map": "வரைபடம்", "visit": "பள்ளியின் பக்கம்",
+           "counts": {"students": ("மாணவர்", "மாணவர்கள்"),
+                      "teachers": ("ஆசிரியர்", "ஆசிரியர்கள்"),
+                      "support": ("பணியாளர்", "பணியாளர்கள்"),
+                      "years": ("ஆண்டு சேவை", "ஆண்டுகள் சேவை")},
            # detail page
-           "boys": "மாணவர்கள்", "girls": "மாணவிகள்", "years": "ஆண்டுகள் சேவை",
-           "students_total": "மொத்த மாணவர்கள்",
            "about": "பள்ளியைப் பற்றி", "contact": "தொடர்பு", "address": "முகவரி",
            "follow": "இணையத்தில் காண", "website": "பள்ளியின் இணையதளம்",
            "ttkp": "தாய்த்தமிழ் கல்விப்பணி பக்கம்",
@@ -424,32 +429,47 @@ def _school_videos(s, lang):
     return videos
 
 
-def _stat_tiles(s, lab):
-    """The home page impact row, personalised: boys / girls / teachers / support / years.
+def _count_label(lab, key, value):
+    """Pick the singular or plural form for a counted label.
 
-    Any stat the school has not reported is dropped rather than shown as 0, so
-    a partially-filled record still produces a clean row.
+    Tamil needs this more than English does: a school with one support staff
+    member reading "1 பணியாளர்கள்" is plainly wrong, where English "1 Support
+    staff" is merely awkward.
+    """
+    singular, plural = lab["counts"][key]
+    return singular if value == 1 else plural
+
+
+def _stat_tiles(s, lab):
+    """The home page impact row, personalised: students / teachers / support / years.
+
+    Boys and girls used to be separate tiles with a "Total students" line
+    underneath. One Students tile carrying the total says the same thing in less
+    space and reuses the label the home page already uses (2026-08-25). The
+    boys/girls split stays in schools.json; nothing renders it today.
+
+    Any stat the school has not reported is dropped rather than shown as 0, so a
+    partially-filled record still produces a clean row.
     """
     year = s.get("year_started")
     tiles = [
-        (s.get("students", {}).get("boys"), lab["boys"]),
-        (s.get("students", {}).get("girls"), lab["girls"]),
-        (s.get("staff", {}).get("teachers"), lab["teachers"]),
-        (s.get("staff", {}).get("support"), lab["support"]),
-        (datetime.date.today().year - year if year else None, lab["years"]),
+        (s.get("students", {}).get("total"), "students"),
+        (s.get("staff", {}).get("teachers"), "teachers"),
+        (s.get("staff", {}).get("support"), "support"),
+        (datetime.date.today().year - year if year else None, "years"),
     ]
-    tiles = [(v, l) for v, l in tiles if v is not None]
+    tiles = [(v, k) for v, k in tiles if v is not None]
     out = []
-    for i, (value, label) in enumerate(tiles):
+    for i, (value, key) in enumerate(tiles):
         # Mobile grid is 2-up; a trailing odd tile spans both columns, exactly
         # as the "Years of Impact" tile does on the home page.
         span = " col-span-2 md:col-span-1" if (len(tiles) % 2 and i == len(tiles) - 1) else ""
         delay = f' style="animation-delay:{i * 0.1:.1f}s"' if i else ""
+        label = _html_escape(_count_label(lab, key, value), quote=True)
         out.append(
             f'\n            <div class="stat-item{span}"{delay}>'
             f'\n                <p class="text-3xl md:text-4xl font-black text-blue-400">{value}</p>'
-            f'\n                <p class="text-xs md:text-sm text-slate-400 font-medium mt-1 uppercase tracking-wider">'
-            f'{_html_escape(label, quote=True)}</p>'
+            f'\n                <p class="text-xs md:text-sm text-slate-400 font-medium mt-1 uppercase tracking-wider">{label}</p>'
             f'\n            </div>')
     return "".join(out), len(tiles)
 
@@ -474,9 +494,52 @@ def _heading(icon, text):
                                    heading=_html_escape(text, quote=True))
 
 
+# Alpine state shared by both reels. Kept out of the f-strings below because
+# the JS is full of braces and escaping them twice makes it unreadable.
+#
+# Mirrors /gallery.html: the main view advances on a timer, hovering pauses it,
+# and the thumbnail strip scrolls to keep the active item in view. The strip is
+# horizontal on mobile and vertical on desktop, so scrollReel picks the axis
+# from the element rather than from a breakpoint guess.
+_REEL_SCRIPT = """
+        items: __ITEMS__,
+        idx: 0,
+        paused: false,
+        __EXTRA__
+        scrollReel() {
+            const reel = this.$refs.reel;
+            if (!reel) return;
+            const child = reel.children[this.idx];
+            if (!child) return;
+            if (reel.scrollWidth > reel.clientWidth) {
+                reel.scrollTo({ left: child.offsetLeft - reel.offsetLeft, behavior: 'smooth' });
+            } else {
+                reel.scrollTo({ top: child.offsetTop - reel.offsetTop, behavior: 'smooth' });
+            }
+        },
+        advance() {
+            this.idx = (this.idx + 1) % this.items.length;
+            this.scrollReel();
+        },
+        init() {
+            if (this.items.length < 2) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            setInterval(() => { if (!this.paused__HOLD__) this.advance(); }, __EVERY__);
+        }
+"""
+
+
+def _reel_state(items, every_ms, extra="", hold=""):
+    return (_REEL_SCRIPT
+            .replace("__ITEMS__", _js_attr(items))
+            .replace("__EXTRA__", extra)
+            .replace("__EVERY__", str(every_ms))
+            .replace("__HOLD__", hold))
+
+
 def _gallery_section(photos, alt, lab):
     """Photos block. One photo renders as a plain figure; two or more get the
-    main-view + thumbnail-reel treatment from /gallery.html."""
+    auto-advancing main-view-plus-reel treatment from /gallery.html."""
     if not photos:
         return ""
     head = _heading(_PHOTO_ICON, lab["photos"])
@@ -498,14 +561,16 @@ def _gallery_section(photos, alt, lab):
     return f"""
 <!-- PHOTOS -->
 <section id="photos" class="pb-4 px-6 bg-slate-950">
-    <div class="max-w-5xl mx-auto" x-data="{{ items: {_js_attr(photos)}, idx: 0 }}">{head}
-        <div class="flex flex-col md:flex-row gap-4 md:h-[440px]">
+    <div class="max-w-5xl mx-auto" x-data="{{{_reel_state(photos, 3500)}
+    }}">{head}
+        <div class="flex flex-col md:flex-row gap-4 md:h-[440px]"
+             @mouseenter="paused = true" @mouseleave="paused = false">
             <div class="relative w-full aspect-video md:aspect-auto md:flex-1 md:min-w-0 rounded-2xl overflow-hidden bg-black shadow-xl border border-white/10">
                 <img :src="items[idx].url" alt="{alt}" class="w-full h-full object-cover transition-all duration-500">
                 <p x-show="items[idx].caption" x-cloak x-text="items[idx].caption"
                    class="absolute inset-x-0 bottom-0 bg-slate-950/85 text-slate-200 text-xs px-4 py-3"></p>
             </div>
-            <div class="gallery-reel w-full md:w-[150px] flex-none flex flex-row md:flex-col overflow-x-auto overflow-y-hidden md:overflow-x-hidden md:overflow-y-auto gap-2 pb-1 md:pb-0 md:pr-1 snap-x md:snap-y snap-mandatory">
+            <div x-ref="reel" class="gallery-reel w-full md:w-[150px] flex-none flex flex-row md:flex-col overflow-x-auto overflow-y-hidden md:overflow-x-hidden md:overflow-y-auto gap-2 pb-1 md:pb-0 md:pr-1 snap-x md:snap-y snap-mandatory">
                 <template x-for="(item, i) in items" :key="item.url">
                     <button type="button" @click="idx = i"
                             class="flex-none w-32 md:w-full aspect-video rounded-xl overflow-hidden border-2 transition-all snap-start focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -522,7 +587,12 @@ def _gallery_section(photos, alt, lab):
 
 def _videos_section(videos, lab):
     """Video block using a facade: a YouTube poster image stands in until the
-    visitor clicks, so no YouTube player script loads with the page."""
+    visitor clicks, so no YouTube player script loads with the page.
+
+    The posters rotate on the same timer as /gallery.html, but rotation stops
+    for good once someone actually plays something - swapping the video out
+    from under a viewer would be worse than not rotating at all.
+    """
     if not videos:
         return ""
     head = _heading(_VIDEO_ICON, lab["videos"])
@@ -531,11 +601,14 @@ def _videos_section(videos, lab):
              "'?rel=0&amp;modestbranding=1&amp;autoplay=1'")
     poster = "'https://img.youtube.com/vi/' + items[idx].id + '/hqdefault.jpg'"
     reel_poster = "'https://img.youtube.com/vi/' + item.id + '/mqdefault.jpg'"
+    state = _reel_state(videos, 6000, extra="playing: false,", hold=" && !this.playing")
     return f"""
 <!-- VIDEOS -->
 <section id="videos" class="py-10 px-6 bg-slate-950">
-    <div class="max-w-5xl mx-auto" x-data="{{ items: {_js_attr(videos)}, idx: 0, playing: false }}">{head}
-        <div class="flex flex-col md:flex-row gap-4 md:h-[440px]">
+    <div class="max-w-5xl mx-auto" x-data="{{{state}
+    }}">{head}
+        <div class="flex flex-col md:flex-row gap-4 md:h-[440px]"
+             @mouseenter="paused = true" @mouseleave="paused = false">
             <div class="relative w-full aspect-video md:aspect-auto md:flex-1 md:min-w-0 rounded-2xl overflow-hidden bg-black shadow-xl border border-white/10">
                 <template x-if="playing">
                     <iframe class="absolute inset-0 w-full h-full" :src="{embed}" :title="items[idx].title || '{play}'"
@@ -552,10 +625,10 @@ def _videos_section(videos, lab):
                     </span>
                     <span class="sr-only">{play}</span>
                 </button>
-                <p x-show="!playing && items[idx].title" x-cloak x-text="items[idx].title"
+                <p x-show="!playing &amp;&amp; items[idx].title" x-cloak x-text="items[idx].title"
                    class="pointer-events-none absolute inset-x-0 bottom-0 bg-slate-950/85 text-slate-200 text-xs px-4 py-3"></p>
             </div>
-            <div class="gallery-reel w-full md:w-[150px] flex-none flex flex-row md:flex-col overflow-x-auto overflow-y-hidden md:overflow-x-hidden md:overflow-y-auto gap-2 pb-1 md:pb-0 md:pr-1 snap-x md:snap-y snap-mandatory">
+            <div x-ref="reel" class="gallery-reel w-full md:w-[150px] flex-none flex flex-row md:flex-col overflow-x-auto overflow-y-hidden md:overflow-x-hidden md:overflow-y-auto gap-2 pb-1 md:pb-0 md:pr-1 snap-x md:snap-y snap-mandatory">
                 <template x-for="(item, i) in items" :key="item.id">
                     <button type="button" @click="idx = i; playing = true"
                             class="relative flex-none w-32 md:w-full aspect-video rounded-xl overflow-hidden border-2 transition-all snap-start focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -821,8 +894,10 @@ def _school_fields(s, lang, lab):
         "social_instagram": s.get("social", {}).get("instagram"),
         "website": s.get("website"),
         "ttkp_url": s.get("ttkp_url"),
-        "est_label": lab["est"], "students_label": lab["students"],
-        "teachers_label": lab["teachers"], "support_label": lab["support"],
+        "est_label": lab["est"],
+        "students_label": _count_label(lab, "students", s.get("students", {}).get("total")),
+        "teachers_label": _count_label(lab, "teachers", s.get("staff", {}).get("teachers")),
+        "support_label": _count_label(lab, "support", s.get("staff", {}).get("support")),
         "chairman_label": lab["chairman"], "founder_label": lab["founder"],
         "phone_label": lab["phone"], "email_label": lab["email"],
         "visit_label": lab["visit"], "map_label": lab["map"],
@@ -870,7 +945,6 @@ def render_school_page(s, lang, data):
         "stat_tiles": tiles,
         "stats_cols": tile_count or 5,
         "has_stats": "1" if tiles else None,
-        "students_total_label": lab["students_total"],
         "about_label": lab["about"], "contact_label": lab["contact"],
         "address_label": lab["address"], "follow_label": lab["follow"],
         "ttkp_label": lab["ttkp"], "all_schools_label": lab["all_schools"],
