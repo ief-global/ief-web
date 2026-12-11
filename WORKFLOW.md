@@ -7,15 +7,21 @@ missing from the repo. That rule is removed; keep this file tracked.)
 
 ## Source of truth
 
-The laptop folder `E:\COWORK\PROJECTS\IEF\WEB` is the working clone of `ief-global/ief-web`.
-Both Claude environments operate on this same folder:
+**Since 2026-12-10 the primary working clone is `minnaham:~/projects/ief-dev`** (the 24/7
+headless Linux server), remote `git@github.com:ief-global/ief-web.git`. Claude Code runs
+there directly or through remote-control sessions (phone / web), via the
+`claude-rc-ief-dev` user unit (`--spawn=worktree`, so each phone session gets its own
+worktree under `.claude/worktrees/`). Building, preview, `git` commit/push, promoting
+`develop` → `main` and checking CI (`gh run list`) all happen there.
 
-- **Claude Code (native Windows) — PRIMARY.** Everything that touches the pipeline:
-  building (`compile_site.py`), local preview, `git` commit/push, promoting
-  `develop` → `main`, checking CI. GitHub Desktop is the manual fallback for review/commit.
-- **Claude Cowork (Linux sandbox) — edits and planning only.** It reads/edits files over the
-  Windows mount but must never run `git`, `wrangler`, `gh`, or a build it trusts (see
-  Gotchas). Cowork hands off via `IEF-HANDOFF.md` (git-ignored).
+- **Other clones (e.g. the old laptop folder `E:\COWORK\PROJECTS\IEF\WEB`) are secondary.**
+  `git pull` before editing in one, push when done, and never leave work only on that machine.
+- **Claude Cowork — edits and planning only.** It must never run `git`, `wrangler`, `gh`, or a
+  build it trusts (see Gotchas). Cowork hands off via `IEF-HANDOFF.md` (git-ignored) or a
+  committed `docs/HANDOFF-*.md`.
+- Before 2026-12 minnaham was a fetch-only mirror (push disabled, a weekly
+  `.git-backup-sync.sh` that hard-reset `develop`). That script is retired and git-ignored —
+  **don't re-enable it**: it would wipe uncommitted work in the working clone.
 
 ## Branches
 

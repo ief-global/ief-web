@@ -42,3 +42,8 @@ desktop.ini
 
 # Logs
 *.log
+
+# Retired local backup-mirror script + log (minnaham was a fetch-only mirror
+# until 2026-12; it is now the primary working clone). Only these two files:
+# .gitattributes and .github/ ARE source and must stay tracked.
+.git-backup-sync.*
