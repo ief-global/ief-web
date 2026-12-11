@@ -36,9 +36,9 @@ There are 3 jobs:
 | Item | Status as of 2026-10-24 |
 |---|---|
 | Program design | Done. A 2-page brief went to the IEF Board. |
-| Board approval | **Pending.** |
-| CPA review | Pending |
-| Website page | Not started |
+| Board approval | **Approved** (confirmed by Saran 2026-12-10). |
+| CPA review | **Done.** W-8BEN declaration is enough; Form 990 reporting as planned; 7-year record keeping OK. Added: foreign-grant oversight (local CA audit, local management team, yearly report to the Board). |
+| Website page | **Built 2026-12-11** on `develop` (Programs tab + EN/TA program page). Program runs Jan to Mar 2027; ₹20,000 per teacher in 2 payments; 5 teachers at every school. Awaiting Saran's review before `main`. |
 | Teacher Grant form | Not started |
 
 **Gates**

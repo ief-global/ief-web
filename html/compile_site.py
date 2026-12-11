@@ -961,6 +961,95 @@ def render_school_page(s, lang, data):
 
 school_marker = re.compile(r"<!--#\s*school-cards\s+lang=[\"'](\w+)[\"']\s*-->")
 
+
+# ── Language toggle ──────────────────────────────────────────────────
+# The nav partials carry <!--#lang-toggle lang="en"--> instead of a hard-coded
+# link. A partial doesn't know which page it is being inlined into, so the
+# marker is swapped after includes are resolved, once the page path is known.
+# The old link always went to /ta (the home page) and readers had to find
+# their page again (2026-12-11). The other-language link keeps any #section
+# the reader is on, e.g. /en/index.html#mission -> /ta/index.html#mission.
+lang_toggle_marker = re.compile(r"<!--#\s*lang-toggle\s+lang=[\"'](\w+)[\"']\s*-->")
+
+_LANG_TOGGLE_TEXT = {
+    "en": {"group": "Language", "to_en": "Read in English", "to_ta": "Read in Tamil"},
+    "ta": {"group": "மொழி", "to_en": "ஆங்கிலத்தில் படிக்க", "to_ta": "தமிழில் படிக்க"},
+}
+
+
+def render_lang_toggle(lang, rel_path):
+    """EN | தமிழ் pill. The current language is a filled label; the other links
+    to the same page in that language. IEF blue, after the f-section toggle."""
+    text = _LANG_TOGGLE_TEXT[lang]
+    target = "" if rel_path == "index.html" else rel_path
+    parts = []
+    for code, label in (("en", "EN"), ("ta", "தமிழ்")):
+        if code == lang:
+            parts.append(f'<span class="px-3 py-1 bg-blue-600 text-white" lang="{code}" aria-current="true">{label}</span>')
+        else:
+            href = _html_escape(f"/{code}/{target}", quote=True)
+            title = _html_escape(text[f"to_{code}"], quote=True)
+            parts.append(
+                f'<a href="{href}" hreflang="{code}" lang="{code}" title="{title}" '
+                "onclick=\"this.href=this.href.split('#')[0]+location.hash\" "
+                f'class="px-3 py-1 text-blue-600 hover:bg-blue-50 transition">{label}</a>')
+    group = _html_escape(text["group"], quote=True)
+    return (f'<div class="flex flex-none rounded-full border-2 border-blue-600 overflow-hidden '
+            f'text-xs sm:text-sm font-bold leading-5" role="group" aria-label="{group}">'
+            + "".join(parts) + "</div>")
+
+
+def finish_page(html, lang, rel_path):
+    """Last pass on every built page: fill in the language toggle."""
+    return lang_toggle_marker.sub(lambda m: render_lang_toggle(m.group(1), rel_path), html)
+
+
+# ── Programs ─────────────────────────────────────────────────────────
+# Program pages are authored HTML (en/ + ta/), but the school list on each one
+# comes from html/data/programs.json joined to schools.json, so the 15 names
+# are never typed twice. Marker: <!--#program-schools slug="..." lang="en"-->.
+# programs.json is published: it holds counts only, never a teacher's name.
+programs_data_path = os.path.join(source_dir, "data", "programs.json")
+program_schools_marker = re.compile(
+    r"<!--#\s*program-schools\s+slug=[\"']([\w-]+)[\"']\s+lang=[\"'](\w+)[\"']\s*-->")
+
+PROGRAM_LABELS = {
+    "en": {"teachers": ("teacher", "teachers"), "up_to": "Up to {n} teachers"},
+    "ta": {"teachers": ("ஆசிரியர்", "ஆசிரியர்கள்"), "up_to": "{n} ஆசிரியர்கள் வரை"},
+}
+
+
+def render_program_schools(slug, lang):
+    with open(programs_data_path, encoding="utf-8") as f:
+        programs = {p["slug"]: p for p in json.load(f)["programs"]}
+    if slug not in programs:
+        raise SystemExit(f"❌ programs.json has no program '{slug}'")
+    program = programs[slug]
+    schools = {s["slug"]: s for s in _load_schools()["schools"]}
+    lab = PROGRAM_LABELS[lang]
+    rows = []
+    for entry in program["schools"]:
+        s = schools.get(entry["school"])
+        if s is None:
+            raise SystemExit(f"❌ programs.json ({slug}): unknown school slug '{entry['school']}'")
+        n = entry.get("teachers")
+        if n is None:
+            count = lab["up_to"].format(n=program["max_teachers_per_school"])
+        else:
+            count = f"{int(n)} {lab['teachers'][0 if int(n) == 1 else 1]}"
+        name = _html_escape(s.get(f"name_{lang}") or s["name_en"], quote=True)
+        place = _html_escape(s.get(f"place_{lang}") or s.get("place_en") or "", quote=True)
+        href = _html_escape(f"/{lang}/schools/{s['slug']}.html", quote=True)
+        rows.append(
+            f'\n            <li><a href="{href}" class="group flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 '
+            f'rounded-2xl bg-white/5 ring-1 ring-white/10 hover:ring-blue-400/60 hover:bg-white/10 transition px-5 py-4">'
+            f'\n                <span class="min-w-0"><span class="block font-bold text-white group-hover:text-blue-300 transition">{name}</span>'
+            f'\n                <span class="block text-sm text-slate-400">{place}</span></span>'
+            f'\n                <span class="flex-none text-xs font-bold uppercase tracking-wider text-teal-300 bg-teal-400/10 rounded-full px-3 py-1">'
+            f'{_html_escape(count, quote=True)}</span></a></li>')
+    print(f"  -> Listed {len(rows)} schools for program {slug} ({lang})")
+    return "".join(rows)
+
 print("🚀 Starting Production Build Pipeline...")
 print(f"📄 Code Directory:   {source_dir}")
 print(f"🖼️ Media Directory:  {assets_src}")
@@ -972,7 +1061,8 @@ print(f"📦 Output Target:     {build_dir}\n")
 # Add a page here and it is built in en/ and ta/ together — bilingual parity by
 # construction rather than by remembering.
 LANGS = ("en", "ta")
-PAGES = ["index.html", "gallery.html", "schools.html", "privacy.html", "terms.html"]
+PAGES = ["index.html", "gallery.html", "schools.html", "programs.html",
+         "programs/teacher-support-2026.html", "privacy.html", "terms.html"]
 
 # Relative paths (no language prefix) that will go into sitemap.xml. Each one
 # exists in both languages and the two are declared as hreflang alternates.
@@ -984,7 +1074,13 @@ for lang_dir in LANGS:
         compiled = process_file(os.path.join(source_dir, lang_dir, page))
         # Schools page only: swap the marker for the generated card list.
         compiled = school_marker.sub(lambda m: render_school_cards(m.group(1)), compiled)
-        with open(os.path.join(build_dir, lang_dir, page), "w", encoding="utf-8") as f:
+        # Program pages: the school list comes from programs.json.
+        compiled = program_schools_marker.sub(
+            lambda m: render_program_schools(m.group(1), m.group(2)), compiled)
+        compiled = finish_page(compiled, lang_dir, page)
+        out_path = os.path.join(build_dir, lang_dir, page)
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as f:
             f.write(compiled)
 
 # Per-school detail pages: /en/schools/<slug>.html + the /ta/ mirror, generated
@@ -996,7 +1092,8 @@ for lang_dir in LANGS:
     out_dir = os.path.join(build_dir, lang_dir, "schools")
     os.makedirs(out_dir, exist_ok=True)
     for school in _schools:
-        page_html = process_content(render_school_page(school, lang_dir, _load_schools()))
+        page_html = finish_page(process_content(render_school_page(school, lang_dir, _load_schools())),
+                                lang_dir, f"schools/{school['slug']}.html")
         with open(os.path.join(out_dir, school["slug"] + ".html"), "w", encoding="utf-8") as f:
             f.write(page_html)
     print(f"  -> Generated {len(_schools)} school pages ({lang_dir})")

@@ -23,11 +23,12 @@ step beyond a small Python compiler. Pages are authored as HTML with SSI-style
 
 ```
 html/
-  en/        index, gallery, schools, privacy, terms   ← English pages (edit these)
-  ta/        index, gallery, schools, privacy, terms   ← Tamil pages   (edit these)
+  en/        index, gallery, schools, programs, programs/<slug>, privacy, terms   ← English pages (edit these)
+  ta/        (same set)                                ← Tamil pages   (edit these)
   parts/     nav-en, nav-ta, footer-en, footer-ta, donate-modal   ← shared SSI includes
              school-page.html              ← per-school detail template (BOTH languages)
   data/      schools.json + schools.schema.json        ← canonical school records
+             programs.json                             ← per-program school list (counts only, never names)
   index.html                                ← (legacy root; build emits its own redirect)
   assets/    *.webp media (committed to git)
   compile_site.py                           ← the build script
@@ -45,7 +46,7 @@ deploy.sh    docker-compose.yml  nginx.conf  wrangler.toml
 python3 html/compile_site.py
 ```
 
-This **wipes and regenerates `dist/`** — 40 pages. It compiles every page in the `PAGES`
+This **wipes and regenerates `dist/`** — 44 pages. It compiles every page in the `PAGES`
 list for both languages, generates the school cards and the 30 per-school detail pages
 (`/<lang>/schools/<slug>.html`) from `html/data/schools.json`, resolves
 `<!--#include virtual="...">` includes (recursively, from `html/parts/`), writes a root
@@ -87,6 +88,14 @@ Manual deploy (needs a local `.env` with `CLOUDFLARE_*` creds, gitignored):
   this file is the source of truth (`name = ief-site`, output `./dist`).
 - **Always build before previewing/deploying** — raw `<!--#include-->` directives are not
   rendered by a plain browser; you'll see broken pages if you skip the compile step.
+- **Language toggle:** the nav partials hold `<!--#lang-toggle lang="xx"-->`, which the
+  build swaps for an EN | தமிழ் pill linking to the *same page* in the other language
+  (`finish_page` in `compile_site.py`). Every page the build writes must go through
+  `finish_page`, or its toggle silently disappears.
+- **Programs:** `/<lang>/programs.html` lists them; each program page is authored HTML in
+  both languages with a `<!--#program-schools slug=".." lang=".."-->` marker filled from
+  `html/data/programs.json` joined to `schools.json`. Unknown slugs are a build error.
+  `programs.json` is public: teacher **counts** only, never names or personal details.
 - **Schools are data, not markup.** Cards and detail pages both come from
   `html/data/schools.json` via `compile_site.py`. Never hand-edit a card or a
   `dist/<lang>/schools/*.html` — change the JSON (content) or the template (style).

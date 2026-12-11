@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "description": "IEF programs. Each program page lists its schools from here; compile_site.py joins every school slug to schools.json for the name, place and link.",
+    "editing_rules": [
+      "Counts only. Never put a teacher's name or any other personal detail in this file: it is published.",
+      "An unknown school slug is a build error, on purpose.",
+      "teachers: the number of teachers funded at that school, or null to show 'up to N' (max_teachers_per_school)."
+    ]
+  },
+  "programs": [
+    {
+      "slug": "teacher-support-2026",
+      "max_teachers_per_school": 5,
+      "schools": [
+        { "school": "medavakkam", "teachers": 5 },
+        { "school": "ambattur", "teachers": 5 },
+        { "school": "kundrathur", "teachers": 5 },
+        { "school": "vallalar-nagar", "teachers": 5 },
+        { "school": "vadakadu", "teachers": 5 },
+        { "school": "mettur", "teachers": 5 },
+        { "school": "pollachi", "teachers": 5 },
+        { "school": "pallikaranai", "teachers": 5 },
+        { "school": "perur", "teachers": 5 },
+        { "school": "perunjunai", "teachers": 5 },
+        { "school": "thindivanam", "teachers": 5 },
+        { "school": "puthuppattinam", "teachers": 5 },
+        { "school": "sankarankovil", "teachers": 5 },
+        { "school": "palladam", "teachers": 5 },
+        { "school": "singanur", "teachers": 5 }
+      ]
+    }
+  ]
+}
