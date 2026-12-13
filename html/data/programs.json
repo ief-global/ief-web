@@ -9,7 +9,7 @@
   },
   "programs": [
     {
-      "slug": "teacher-support-2026",
+      "slug": "teacher-support-2027",
       "max_teachers_per_school": 5,
       "schools": [
         { "school": "medavakkam", "teachers": 5 },

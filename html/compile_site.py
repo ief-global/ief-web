@@ -1062,7 +1062,7 @@ print(f"📦 Output Target:     {build_dir}\n")
 # construction rather than by remembering.
 LANGS = ("en", "ta")
 PAGES = ["index.html", "gallery.html", "schools.html", "programs.html",
-         "programs/teacher-support-2026.html", "privacy.html", "terms.html"]
+         "programs/teacher-support-2027.html", "privacy.html", "terms.html"]
 
 # Relative paths (no language prefix) that will go into sitemap.xml. Each one
 # exists in both languages and the two are declared as hreflang alternates.
