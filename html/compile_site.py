@@ -161,6 +161,7 @@ SCHOOL_LABELS = {
            "donate": "Donate to this school",
            "india_donate": "Donating from India?",
            "donate_note": "Tax-deductible in the United States under IEF's 501(c)(3) status.",
+           "brand": "IEF",
            "from_india": "From India", "from_us": "From the United States",
            "direct_to_school": "Straight to this school's own trust account",
            "via_ttkp": "Sent through Thaithamizh Kalvippani, the trust that runs these schools",
@@ -192,7 +193,8 @@ SCHOOL_LABELS = {
                            "இங்கே அளிக்கும் நன்கொடை இந்தப் பள்ளிக்கே சேரும்.",
            "donate": "இந்தப் பள்ளிக்கு நன்கொடை அளிக்க",
            "india_donate": "இந்தியாவிலிருந்து அளிக்கிறீர்களா?",
-           "donate_note": "அமெரிக்காவில் IEF-இன் 501(c)(3) நிலையின் கீழ் வரிவிலக்கு பெறத்தக்கது.",
+           "donate_note": "அமெரிக்காவில் பன்னாட்டுக் கல்வி அறக்கட்டளையின் 501(c)(3) நிலையின் கீழ் வரிவிலக்கு பெறத்தக்கது.",
+           "brand": "பன்னாட்டுக் கல்வி அறக்கட்டளை",
            "from_india": "இந்தியாவிலிருந்து", "from_us": "அமெரிக்காவிலிருந்து",
            "direct_to_school": "இந்தப் பள்ளியின் சொந்த அறக்கட்டளைக் கணக்குக்கு நேரடியாக",
            "via_ttkp": "இப்பள்ளிகளை நடத்தும் தாய்த்தமிழ் கல்விப்பணி வழியாக",
@@ -932,7 +934,7 @@ def render_school_page(s, lang, data):
     donate_url = f"{stripe}?client_reference_id={urllib.parse.quote(donate_ref)}" if donate_ref else stripe
 
     fields.update({
-        "page_title": f"{name} - {place} | IEF" if place else f"{name} | IEF",
+        "page_title": f"{name} - {place} | {lab['brand']}" if place else f"{name} | {lab['brand']}",
         "page_description": _page_description(s, lang),
         "canonical_url": canonical,
         "alt_en_url": _public_url("en", f"schools/{slug}.html"),

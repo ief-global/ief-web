@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IEF | சமூகப் படத் தொகுப்பு</title>
+    <title>பன்னாட்டுக் கல்வி அறக்கட்டளை | சமூகப் படத் தொகுப்பு</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
@@ -104,7 +104,7 @@
 <!-- Page Header -->
 <section class="hero-gradient py-14 px-6 text-center">
     <div class="max-w-3xl mx-auto">
-        <p class="text-blue-200 text-sm font-semibold uppercase tracking-widest mb-3">IEF சமூகம்</p>
+        <p class="text-blue-200 text-sm font-semibold uppercase tracking-widest mb-3">பன்னாட்டுக் கல்வி அறக்கட்டளைச் சமூகம்</p>
         <h1 class="text-3xl md:text-5xl font-black text-white mb-4">சமூகப் படத் தொகுப்பு</h1>
         <p class="text-slate-200 text-base md:text-lg leading-relaxed">
             தமிழ்நாட்டில் உள்ள எங்கள் பள்ளிகள், மாணவர்கள் மற்றும் சமூக நிகழ்வுகளின் புகைப்படங்கள் மற்றும் காணொளிகள்.
@@ -127,7 +127,7 @@
 
             <div class="flex flex-col md:flex-row gap-4 md:h-[480px]" @mouseenter="photoPaused = true" @mouseleave="photoPaused = false">
                 <div class="w-full aspect-video md:aspect-auto md:flex-1 md:min-w-0 rounded-2xl overflow-hidden bg-black shadow-xl border border-white/10">
-                    <img :src="activePhoto.url" class="w-full h-full object-cover transition-all duration-500" alt="IEF சமூகப் படம்">
+                    <img :src="activePhoto.url" class="w-full h-full object-cover transition-all duration-500" alt="பன்னாட்டுக் கல்வி அறக்கட்டளைச் சமூகப் படம்">
                 </div>
                 <div x-ref="photoReel"
                      class="gallery-reel w-full md:w-[150px] flex-none flex flex-row md:flex-col overflow-x-auto overflow-y-hidden md:overflow-x-hidden md:overflow-y-auto gap-2 pb-1 md:pb-0 md:pr-1 snap-x md:snap-y snap-mandatory cursor-grab active:cursor-grabbing">
@@ -135,7 +135,7 @@
                         <button type="button" @click="photoIndex = photoItems.indexOf(item); activePhoto = item"
                                 class="flex-none w-32 md:w-full aspect-video rounded-xl overflow-hidden border-2 transition-all snap-start focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 :class="activePhoto.url === item.url ? 'border-blue-500 scale-95' : 'border-transparent opacity-60 hover:opacity-100'">
-                            <img :src="item.url" class="w-full h-full object-cover" alt="IEF சமூகப் படம்" loading="lazy">
+                            <img :src="item.url" class="w-full h-full object-cover" alt="பன்னாட்டுக் கல்வி அறக்கட்டளைச் சமூகப் படம்" loading="lazy">
                         </button>
                     </template>
                 </div>
@@ -154,7 +154,7 @@
                 <div class="w-full aspect-video md:aspect-auto md:flex-1 md:min-w-0 rounded-2xl overflow-hidden bg-black shadow-xl border border-white/10">
                     <iframe class="w-full h-full"
                         :src="'https://www.youtube-nocookie.com/embed/' + activeVideo.url + '?rel=0&modestbranding=1'"
-                        title="IEF காணொளி"
+                        title="பன்னாட்டுக் கல்வி அறக்கட்டளைக் காணொளி"
                         frameborder="0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowfullscreen></iframe>
@@ -165,7 +165,7 @@
                                 class="flex-none w-32 md:w-full aspect-video rounded-xl overflow-hidden border-2 transition-all snap-start focus:outline-none focus:ring-2 focus:ring-blue-500 relative"
                                 :class="activeVideo.url === item.url ? 'border-blue-500 scale-95' : 'border-transparent opacity-60 hover:opacity-100'">
                             <img :src="'https://img.youtube.com/vi/' + item.url + '/mqdefault.jpg'"
-                                 class="w-full h-full object-cover" alt="IEF காணொளி" loading="lazy">
+                                 class="w-full h-full object-cover" alt="பன்னாட்டுக் கல்வி அறக்கட்டளைக் காணொளி" loading="lazy">
                             <div class="absolute inset-0 flex items-center justify-center bg-black/20">
                                 <svg class="w-7 h-7 text-white drop-shadow" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/>
